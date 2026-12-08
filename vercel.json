@@ -5,5 +5,19 @@
       "forma-*": false,
       "main": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/system/poll-transition",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/system/poll-transition",
+      "schedule": "30 2 * * *"
+    },
+    {
+      "path": "/api/system/purge",
+      "schedule": "0 18 * * *"
+    }
+  ]
 }
