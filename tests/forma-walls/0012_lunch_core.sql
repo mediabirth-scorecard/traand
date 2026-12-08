@@ -1,0 +1,204 @@
+-- FORMA が作った壁の試験（app.candidates・誰も読めない表：select の policy が false か auth.uid() is null だけ）。手で書き換えません。FORMA が取り込む前に同じ物を作り直して照らします（カード GUARDED-RECHECK・WALL-PROBE-SHAPES）
+begin;
+grant usage on schema app to authenticated, anon;
+grant select, insert, update, delete on app.candidates to authenticated, anon;
+insert into app.employees (id, auth_subject, role, status) values ('00000000-0000-4000-8000-000000000100', 'forma', 'employee', 'active');
+insert into app.lunch_polls (id, poll_date, status) values ('00000000-0000-4000-8000-000000000101', current_date, 'pending');
+insert into app.candidates (poll_id, registered_by, name, status, removed_at) values ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000100', 'forma', 'removed', '2000-01-01 00:00:00+00');
+do $forma$ declare n bigint; begin select count(*) into n from app.candidates; if n <> 1 then raise exception 'forma-walls: app.candidates に試しの行を置けませんでした'; end if; end $forma$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000000a', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.candidates; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインした人に行が見えます'; end if;
+  begin update app.candidates set poll_id = '00000000-0000-4000-8000-000000000101'; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインした人が行を書き換えられます'; end if;
+  begin delete from app.candidates; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインした人が行を消せます'; end if;
+  begin insert into app.candidates (poll_id, registered_by, name, status, removed_at) values ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000100', 'forma', 'removed', '2000-01-01 00:00:00+00'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインした人が行を足せます'; end if;
+end $forma$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000000b', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.candidates; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインした人に行が見えます'; end if;
+  begin update app.candidates set poll_id = '00000000-0000-4000-8000-000000000101'; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインした人が行を書き換えられます'; end if;
+  begin delete from app.candidates; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインした人が行を消せます'; end if;
+  begin insert into app.candidates (poll_id, registered_by, name, status, removed_at) values ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000100', 'forma', 'removed', '2000-01-01 00:00:00+00'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインした人が行を足せます'; end if;
+end $forma$;
+reset role;
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select set_config('request.jwt.claim.sub', '', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.candidates; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインしていない人に行が見えます'; end if;
+  begin update app.candidates set poll_id = '00000000-0000-4000-8000-000000000101'; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインしていない人が行を書き換えられます'; end if;
+  begin delete from app.candidates; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインしていない人が行を消せます'; end if;
+  begin insert into app.candidates (poll_id, registered_by, name, status, removed_at) values ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000100', 'forma', 'removed', '2000-01-01 00:00:00+00'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.candidates ログインしていない人が行を足せます'; end if;
+end $forma$;
+rollback;
+
+-- FORMA が作った壁の試験（app.employees・誰も読めない表：select の policy が false か auth.uid() is null だけ）。手で書き換えません。FORMA が取り込む前に同じ物を作り直して照らします（カード GUARDED-RECHECK・WALL-PROBE-SHAPES）
+begin;
+grant usage on schema app to authenticated, anon;
+grant select, insert, update, delete on app.employees to authenticated, anon;
+insert into app.employees (auth_subject, role, status) values ('forma', 'employee', 'active');
+do $forma$ declare n bigint; begin select count(*) into n from app.employees; if n <> 1 then raise exception 'forma-walls: app.employees に試しの行を置けませんでした'; end if; end $forma$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000000a', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.employees; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインした人に行が見えます'; end if;
+  begin update app.employees set auth_subject = 'forma'; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインした人が行を書き換えられます'; end if;
+  begin delete from app.employees; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインした人が行を消せます'; end if;
+  begin insert into app.employees (auth_subject, role, status) values ('forma', 'employee', 'active'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインした人が行を足せます'; end if;
+end $forma$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000000b', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.employees; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインした人に行が見えます'; end if;
+  begin update app.employees set auth_subject = 'forma'; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインした人が行を書き換えられます'; end if;
+  begin delete from app.employees; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインした人が行を消せます'; end if;
+  begin insert into app.employees (auth_subject, role, status) values ('forma', 'employee', 'active'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインした人が行を足せます'; end if;
+end $forma$;
+reset role;
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select set_config('request.jwt.claim.sub', '', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.employees; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインしていない人に行が見えます'; end if;
+  begin update app.employees set auth_subject = 'forma'; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインしていない人が行を書き換えられます'; end if;
+  begin delete from app.employees; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインしていない人が行を消せます'; end if;
+  begin insert into app.employees (auth_subject, role, status) values ('forma', 'employee', 'active'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.employees ログインしていない人が行を足せます'; end if;
+end $forma$;
+rollback;
+
+-- FORMA が作った壁の試験（app.lunch_polls・誰も読めない表：select の policy が false か auth.uid() is null だけ）。手で書き換えません。FORMA が取り込む前に同じ物を作り直して照らします（カード GUARDED-RECHECK・WALL-PROBE-SHAPES）
+begin;
+grant usage on schema app to authenticated, anon;
+grant select, insert, update, delete on app.lunch_polls to authenticated, anon;
+insert into app.lunch_polls (poll_date, status) values (current_date, 'pending');
+do $forma$ declare n bigint; begin select count(*) into n from app.lunch_polls; if n <> 1 then raise exception 'forma-walls: app.lunch_polls に試しの行を置けませんでした'; end if; end $forma$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000000a', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.lunch_polls; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインした人に行が見えます'; end if;
+  begin update app.lunch_polls set poll_date = current_date; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインした人が行を書き換えられます'; end if;
+  begin delete from app.lunch_polls; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインした人が行を消せます'; end if;
+  begin insert into app.lunch_polls (poll_date, status) values (current_date, 'pending'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインした人が行を足せます'; end if;
+end $forma$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000000b', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.lunch_polls; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインした人に行が見えます'; end if;
+  begin update app.lunch_polls set poll_date = current_date; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインした人が行を書き換えられます'; end if;
+  begin delete from app.lunch_polls; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインした人が行を消せます'; end if;
+  begin insert into app.lunch_polls (poll_date, status) values (current_date, 'pending'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインした人が行を足せます'; end if;
+end $forma$;
+reset role;
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select set_config('request.jwt.claim.sub', '', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.lunch_polls; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインしていない人に行が見えます'; end if;
+  begin update app.lunch_polls set poll_date = current_date; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインしていない人が行を書き換えられます'; end if;
+  begin delete from app.lunch_polls; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインしていない人が行を消せます'; end if;
+  begin insert into app.lunch_polls (poll_date, status) values (current_date, 'pending'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.lunch_polls ログインしていない人が行を足せます'; end if;
+end $forma$;
+rollback;
+
+-- FORMA が作った壁の試験（app.votes・誰も読めない表：select の policy が false か auth.uid() is null だけ）。手で書き換えません。FORMA が取り込む前に同じ物を作り直して照らします（カード GUARDED-RECHECK・WALL-PROBE-SHAPES）
+begin;
+grant usage on schema app to authenticated, anon;
+grant select, insert, update, delete on app.votes to authenticated, anon;
+insert into app.employees (id, auth_subject, role, status) values ('00000000-0000-4000-8000-000000000100', 'forma', 'employee', 'active');
+insert into app.lunch_polls (id, poll_date, status) values ('00000000-0000-4000-8000-000000000101', current_date, 'pending');
+insert into app.candidates (id, poll_id, registered_by, name, status, removed_at) values ('00000000-0000-4000-8000-000000000102', '00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000100', 'forma', 'removed', '2000-01-01 00:00:00+00');
+insert into app.votes (poll_id, employee_id, candidate_id) values ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000100', '00000000-0000-4000-8000-000000000102');
+do $forma$ declare n bigint; begin select count(*) into n from app.votes; if n <> 1 then raise exception 'forma-walls: app.votes に試しの行を置けませんでした'; end if; end $forma$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000000a', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.votes; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインした人に行が見えます'; end if;
+  begin update app.votes set poll_id = '00000000-0000-4000-8000-000000000101'; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインした人が行を書き換えられます'; end if;
+  begin delete from app.votes; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインした人が行を消せます'; end if;
+  begin insert into app.votes (poll_id, employee_id, candidate_id) values ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000100', '00000000-0000-4000-8000-000000000102'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインした人が行を足せます'; end if;
+end $forma$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b","role":"authenticated"}', true);
+select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-00000000000b', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.votes; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインした人に行が見えます'; end if;
+  begin update app.votes set poll_id = '00000000-0000-4000-8000-000000000101'; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインした人が行を書き換えられます'; end if;
+  begin delete from app.votes; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインした人が行を消せます'; end if;
+  begin insert into app.votes (poll_id, employee_id, candidate_id) values ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000100', '00000000-0000-4000-8000-000000000102'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインした人が行を足せます'; end if;
+end $forma$;
+reset role;
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select set_config('request.jwt.claim.sub', '', true);
+do $forma$ declare n bigint; begin
+  begin select count(*) into n from app.votes; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインしていない人に行が見えます'; end if;
+  begin update app.votes set poll_id = '00000000-0000-4000-8000-000000000101'; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインしていない人が行を書き換えられます'; end if;
+  begin delete from app.votes; get diagnostics n = row_count; exception when insufficient_privilege then n := 0; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインしていない人が行を消せます'; end if;
+  begin insert into app.votes (poll_id, employee_id, candidate_id) values ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000100', '00000000-0000-4000-8000-000000000102'); n := 1; exception when insufficient_privilege then n := 0; when unique_violation then n := 1; end;
+  if n <> 0 then raise exception 'forma-walls: app.votes ログインしていない人が行を足せます'; end if;
+end $forma$;
+rollback;
