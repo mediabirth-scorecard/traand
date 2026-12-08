@@ -10,6 +10,8 @@ import { Notice } from "@/forma/design-system/fos/Notice";
 import type { ErrorCode } from "@/lib/lunch/api-error";
 import { ballotNotice, canVoteNow, voteOutcomeOf, VOTE_TEXT, type Ballot } from "@/lib/lunch/ballot";
 import { POLL_STATUS_LABEL, PURPOSE_LINE } from "@/lib/lunch/tally-view";
+import type { ManageLists } from "@/lib/lunch/candidate-manage";
+import { CandidateManage } from "@/components/lunch/CandidateManage";
 
 // S01 投票（TRAAND-DL-012#2）。候補を1つ選んで「投票する」。確かめはサーバー（POST /api/polls/today/votes）が行い、
 // 画面は結果を出すだけ。保存されたら「投票しました」を出して集計（S02）へ移る（TRAAND-DL-012#5）。
@@ -17,9 +19,10 @@ import { POLL_STATUS_LABEL, PURPOSE_LINE } from "@/lib/lunch/tally-view";
 
 export const CANDIDATE_PATH = "/candidates";
 
-type Props = { initial: Ballot; fetcher?: typeof fetch };
+/** manage は候補の行の「消す」「戻す」に使う一覧（GET /api/polls/today/candidates と同じ物。読めなければ省く） */
+type Props = { initial: Ballot; manage?: ManageLists | null; fetcher?: typeof fetch };
 
-export function VoteBoard({ initial, fetcher }: Props) {
+export function VoteBoard({ initial, manage, fetcher }: Props) {
   const router = useRouter();
   const [status, setStatus] = useState(initial.status);
   const [hasVoted, setHasVoted] = useState(initial.has_voted);
@@ -27,8 +30,20 @@ export function VoteBoard({ initial, fetcher }: Props) {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lists, setLists] = useState<ManageLists | null>(manage ?? null);
+  const [order] = useState<string[]>(() => [
+    ...initial.candidates.map((c) => c.id),
+    ...(manage?.removed ?? []).map((c) => c.id),
+  ]);
 
-  const empty = initial.candidates.length === 0;
+  // 消した印の付いた候補は選択肢に出さない（消す・戻すの後は一覧の答えで選択肢を揃える）
+  const choices = lists ? lists.candidates.map((c) => ({ id: c.id, name: c.name })) : initial.candidates;
+  const empty = choices.length === 0;
+
+  function changeLists(next: ManageLists) {
+    setLists(next);
+    if (selected && !next.candidates.some((c) => c.id === selected)) setSelected(null);
+  }
   const open = canVoteNow(status, hasVoted) && !done;
   const notice = done ? null : ballotNotice(status, hasVoted);
 
@@ -78,13 +93,14 @@ export function VoteBoard({ initial, fetcher }: Props) {
       ) : (
         <ChoiceGroup
           label={VOTE_TEXT.choose}
-          items={initial.candidates.map((c) => ({ value: c.id, label: c.name }))}
+          items={choices.map((c) => ({ value: c.id, label: c.name }))}
           value={selected}
           onChange={(v) => {
             if (!sending) setSelected(v);
           }}
         />
       )}
+      {lists ? <CandidateManage lists={lists} order={order} onLists={changeLists} fetcher={fetcher} /> : null}
       <p>
         <Button variant="primary" disabled={!open || !selected || empty} busy={sending} onClick={() => void submit()}>
           {VOTE_TEXT.submit}
