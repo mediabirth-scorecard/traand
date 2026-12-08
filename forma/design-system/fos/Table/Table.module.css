@@ -1,0 +1,206 @@
+/* Table（第19版）。枠は surface の面に line、角は radius-sm。見出しの下に line-strong を1本、行の間は line（第19版で surface の上 2.18:1 に濃くした）。
+   縦の線は引かない。ホバーは surface-sunk。列は縮まない列（fixed：記号・日時・数字・状態）と伸びる列（grow：1行で「…」と省く）。
+   数字・日時・記号は IBM Plex Sans JP の等幅数字（tabular-nums）。Martian Mono は使わない（字幅が広く、列を押しつぶすため）。 */
+
+.wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+/* 横に送る枠に焦点が入ったとき（キーボードで横に送る） */
+.wrap:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-family: var(--type-body-sm-font-family);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+.table caption {
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  font-size: var(--type-heading-font-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: var(--type-heading-font-weight);
+  text-align: left;
+}
+
+/* 読み上げだけに残す題 */
+.table caption.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.table thead th {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--ink-muted);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td,
+.table tbody th {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.rowHeader {
+  font-weight: 500;
+  text-align: left;
+}
+
+.table tbody tr:last-child td,
+.table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover td,
+.table tbody tr:hover th {
+  background: var(--surface-sunk);
+}
+
+/* 縮まない列：中身の幅のまま、折らない（width: 1% で余りの幅を取らない） */
+.fixed {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* 伸びる列：残りの幅を分け合い、1行で「…」と省く（max-width: 0 で中身の長さが表の幅を押し広げない。一番狭い幅は 6em） */
+.grow {
+  max-width: 0;
+  min-width: 6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 省いた全文を出す：マウスを乗せた行と、焦点のある行（行の中のリンク・ボタン）では折り返して全部出す。
+   読み上げは省いても文字が残っているので全文を読む（title は使わない：スマホとキーボードで読めないため） */
+@media (hover: hover) {
+  .table tbody tr:hover .grow {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.table tbody tr:focus-within .grow {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 部品（リンク・印の並びなど）を render で入れた伸びる列：省かず、一番狭い幅を持って折り返す */
+.growNode {
+  min-width: 6em;
+  overflow-wrap: anywhere;
+}
+
+/* Lamp の入ったセル（状態を render で出す列）は、fit を付け忘れても折らない・切らない */
+.grow:has([data-fos="Lamp"]),
+.growNode:has([data-fos="Lamp"]) {
+  width: 1%;
+  max-width: none;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+/* 伸びる列で折り返す（本文を全部読ませる表だけ）。1字ずつ折れないよう一番狭い幅を持つ */
+.growWrap {
+  min-width: 12em;
+  overflow-wrap: anywhere;
+}
+
+.num,
+.code,
+.date {
+  font-family: var(--type-num-sm-font-family);
+  font-size: var(--type-num-sm-font-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+}
+
+/* 状態の列：Lamp＋1語。絶対に折らない */
+.status {
+  white-space: nowrap;
+}
+
+/* 見出しの数字の列は右寄せのまま、文字は label の段 */
+.table thead th.num,
+.table thead th.code,
+.table thead th.date {
+  font-family: var(--type-label-font-family);
+  font-size: var(--type-label-font-size);
+  font-variant-numeric: normal;
+}
+
+.table thead th.num {
+  text-align: right;
+}
+
+/* stack：600px より狭い幅で行を縦に積む（枠の中でも横に送らない）。見出しの行は読み上げだけに残し、
+   行の見出し（rowHeader）以外のセルには、上に列の名前を小さく付ける。省く指定（max-width・nowrap）は、この幅では外す。列の幅は stack の表では付けない（Table.tsx） */
+@media (max-width: 599px) {
+  .stack .table,
+  .stack .table tbody,
+  .stack .table tr,
+  .stack .table td,
+  .stack .table tbody th {
+    display: block;
+  }
+  .stack .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stack .table tbody tr {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .stack .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .stack .table td,
+  .stack .table tbody th {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: var(--space-1) var(--space-3);
+    border-bottom: 0;
+    overflow: visible;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .stack .table td[data-label]::before {
+    display: block;
+    color: var(--ink-muted);
+    font-size: var(--type-label-font-size);
+    line-height: var(--type-label-line-height);
+    content: attr(data-label);
+  }
+  .stack .table td:empty {
+    display: none;
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "note": "どこを見るか（scripts/eslint/forma-tokens.mjs、FORMA から届く。手で書き換えない）。FORMA の部品の棚（forma/design-system）とモジュール（forma/modules）は見ない",
+  "doc": "CLAUDE.md「見た目と間の lint」",
+  "tokens": { "dirs": ["app", "components"], "exts": [".css", ".tsx"] },
+  "spinner": { "dirs": ["app", "components"], "exts": [".css", ".tsx"] },
+  "refresh": { "dirs": ["app", "components", "lib"], "exts": [".ts", ".tsx"] },
+  "shelf": { "dirs": ["app", "components"], "exts": [".css", ".tsx"] },
+  "skipFiles": []
+}

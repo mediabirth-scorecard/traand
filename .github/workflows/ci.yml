@@ -1,0 +1,445 @@
+# forma-ci-walls: 2
+# 自動検査（FORMA のひな形）。ジョブの name は main の保護で「合格必須」に指定している（FORMA が設定する）
+# 動くのは GitHub の機械（ubuntu）。費用は持ち主の Actions の予算から出る。予算を決めた額で止めるのは管理者（FORMA の T45、
+# docs/t15-trial-run.md の 0c）。予算で止まると、FORMA の職人の画面に「検査が止まっています。管理者に連絡してください。」と出る
+# 分を減らすきまり（FORMA の T45。理由は FORMA の docs/open-questions/T45.md）：
+# - 重ならない：PR のときだけ動かす。main への取り込みでは動かさない（main の保護が「最新の main に合わせてから取り込む」かつ
+#   「管理者も例外なし」なので、取り込んだ後の main は PR で検査した中身と同じ）。同じ PR の古い検査は止める
+# - 変わった所だけ：文書だけ（docs/ の .md とルートの .md）の PR では、重い手順を飛ばす。ジョブそのものは飛ばさない
+#   （飛ばしたジョブは「skipped」になり、FORMA は職人の PR を合格にしないため）。マイグレーションを空の DB に当てるのは、
+#   supabase/ かこのファイルが変わったときだけ。変わった所が読めないときは全部を動かす
+# - キャッシュ：npm の置き場（main の分は cache.yml が作る）
+# - 時間の上限：どのジョブも決まった分で止める（止まらない検査で予算を使い切らない）
+name: ci
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PR の取り込みのコミットとその親（main の先）だけ。変わった所を比べるため
+          fetch-depth: 2
+      - name: 変わった所を調べる
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true; db=true
+          if [ "$EVENT" = "pull_request" ] && files=$(git diff --no-renames --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
+            if ! printf '%s\n' "$files" | grep -qvE '^(docs/.*|[^/]+)\.md$'; then code=false; fi
+            if ! printf '%s\n' "$files" | grep -qE '^(supabase/|\.github/workflows/ci\.yml$)'; then db=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "db=$db" >> "$GITHUB_OUTPUT"
+          echo "コードの検査：$code／DB の組み立て：$db"
+      - if: steps.scope.outputs.code == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.scope.outputs.code == 'true'
+        run: npm ci
+      - if: steps.scope.outputs.code == 'true'
+        run: npm run typecheck
+
+  lint:
+    name: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PR の取り込みのコミットとその親（main の先）だけ。変わった所を比べるため
+          fetch-depth: 2
+      - name: 変わった所を調べる
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true; db=true
+          if [ "$EVENT" = "pull_request" ] && files=$(git diff --no-renames --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
+            if ! printf '%s\n' "$files" | grep -qvE '^(docs/.*|[^/]+)\.md$'; then code=false; fi
+            if ! printf '%s\n' "$files" | grep -qE '^(supabase/|\.github/workflows/ci\.yml$)'; then db=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "db=$db" >> "$GITHUB_OUTPUT"
+          echo "コードの検査：$code／DB の組み立て：$db"
+      - if: steps.scope.outputs.code == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.scope.outputs.code == 'true'
+        run: npm ci
+      # npm run lint と同じ eslint を -f json で動かし、誤りをファイル・行・文の注記にする（FORMA の AI は注記だけを読む。#1062 salon#29・#31）
+      - if: steps.scope.outputs.code == 'true'
+        name: lint（誤りを注記にする）
+        run: node scripts/eslint/annotate.mjs
+
+  # 組み立て（FORMA の #870）：プロダクトのコード（npm ci・試験・組み立て）を動かし、組み立てた物を1つにまとめて計る仕事（test）へ渡す。
+  # 必須の検査ではない（必須の test が、この仕事が通ったことを確かめる）。プロダクトのコードはこの機械で何でもできる（sudo も GITHUB_ENV も）ので、
+  # 品質の関所はここでは計らない（前の手順が GITHUB_ENV に LD_PRELOAD を書けば関所を飛ばせた。#858 の点検）
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PR の取り込みのコミットとその親（main の先）だけ。変わった所を比べるため
+          fetch-depth: 2
+      - name: 変わった所を調べる
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true; db=true
+          if [ "$EVENT" = "pull_request" ] && files=$(git diff --no-renames --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
+            if ! printf '%s\n' "$files" | grep -qvE '^(docs/.*|[^/]+)\.md$'; then code=false; fi
+            if ! printf '%s\n' "$files" | grep -qE '^(supabase/|\.github/workflows/ci\.yml$)'; then db=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "db=$db" >> "$GITHUB_OUTPUT"
+          echo "コードの検査：$code／DB の組み立て：$db"
+      - if: steps.scope.outputs.code == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.scope.outputs.code == 'true'
+        run: npm ci
+      # test と build の失敗を、ファイル・行・文の注記にする（FORMA の AI は注記と記録の末尾を読む。KASHI-ST-006）。合否はコマンドと同じ
+      - if: steps.scope.outputs.code == 'true'
+        name: test（誤りを注記にする）
+        run: node scripts/ci/annotate-run.mjs test -- npm test
+      - if: steps.scope.outputs.code == 'true'
+        name: build（誤りを注記にする）
+        run: node scripts/ci/annotate-run.mjs build -- npm run build
+      # 組み立てた物（作業場の全て。.git と .next/cache は入れない）を1つのファイルにまとめる。置くのは1日だけ（FORMA の ADR 0020 §6）。
+      # 小さくするため開発用の部品を除く（npm prune --omit=dev）。除いた形で next start が起きなければ、全てを入れ直してまとめる（違うのは大きさだけ）
+      - if: steps.scope.outputs.code == 'true'
+        name: 組み立てた物をまとめる
+        env:
+          SUPABASE_PUBLISHABLE_KEY: placeholder
+          DATABASE_URL: postgres://127.0.0.1:1/none
+        run: |
+          full=$(du -sm node_modules | cut -f1)
+          npm prune --omit=dev --ignore-scripts
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3999 & pid=$!
+          ok=false
+          for _ in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://127.0.0.1:3999/api/health; then ok=true; break; fi
+            sleep 1
+          done
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+          if [ "$ok" != "true" ]; then
+            echo "::warning::開発用の部品を除くと next start が起きないため、全ての部品でまとめます（組み立てた物が大きくなります）"
+            npm ci
+          fi
+          tar -czf "$RUNNER_TEMP/quality-app.tgz" --exclude=./.git --exclude=./.next/cache -C "$GITHUB_WORKSPACE" .
+          echo "部品（node_modules）：${full}MB → $(du -sm node_modules | cut -f1)MB／まとめた物：$(du -m "$RUNNER_TEMP/quality-app.tgz" | cut -f1)MB"
+      - if: steps.scope.outputs.code == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: quality-app
+          path: ${{ runner.temp }}/quality-app.tgz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  # 品質の関所（FORMA の #853・#870・基準の表 data/quality-bar）：組み立てた本番の形で、通しの動き（e2e）・axe の AA・LCP・INP・CLS・一瞬だけ出る印を確かめる。
+  # 基準は scripts/quality/bar.json（FORMA の基準の表の写し。緩めない）。1つでも超える・計れない・build が通っていないと、この test が赤になる。
+  # この仕事は build から組み立てた物だけを受け取り、前の仕事のプロダクトのコードの影響（GITHUB_ENV・入れた物・キャッシュ）を受けない別の機械で動く。
+  # この機械で動くプロダクトのコードは、計るサーバー（next start）とプロダクトの通しの動きだけで、どちらも sudo の無い別の利用者
+  # （forma-app・forma-e2e）で動かす。計る道具は root の置き場に置き、runner が動かす。鍵は渡さない（FORMA の docs/adr/0020 §2）
+  test:
+    name: test
+    needs: build
+    # build が落ちても test を飛ばさない（飛ばした必須の検査は main の保護で合格と数えられる）。次の手順ではっきり落とす
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    # 中身を読むだけ（このリポジトリが非公開でも checkout できる最小）。鍵は作業場に残さない（persist-credentials: false）
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    steps:
+      - name: 組み立て（build）が通ったこと
+        env:
+          BUILD: ${{ needs.build.result }}
+        run: |
+          if [ "$BUILD" != "success" ]; then
+            echo "::error::組み立て（build）が通っていません（$BUILD）。build の記録を見てください"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PR の取り込みのコミットとその親（main の先）だけ。変わった所を比べるため（build の結果は使わず、この仕事で調べ直す）
+          fetch-depth: 2
+          persist-credentials: false
+      - name: 変わった所を調べる
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true; db=true
+          if [ "$EVENT" = "pull_request" ] && files=$(git diff --no-renames --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
+            if ! printf '%s\n' "$files" | grep -qvE '^(docs/.*|[^/]+)\.md$'; then code=false; fi
+            if ! printf '%s\n' "$files" | grep -qE '^(supabase/|\.github/workflows/ci\.yml$)'; then db=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "db=$db" >> "$GITHUB_OUTPUT"
+          echo "コードの検査：$code／DB の組み立て：$db"
+      - if: steps.scope.outputs.code == 'true'
+        # npm の置き場（キャッシュ）は使わない（build などのプロダクトのコードが書き換えて保存した置き場から Playwright を入れないため）。
+        # この版は package.json に packageManager（か devEngines.packageManager）があると、cache: が無くても置き場を戻すので、はっきり切る（PR-1022 中1）
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # Playwright と axe-core はプロダクトの依存に入れず、FORMA と同じ版に固定して、計る道具だけの置き場（/opt/forma-quality/npm）に入れる（FORMA の docs/adr/0020）。
+      # npm の全体の置き場（setup-node が node を置いた所）には入れない：GitHub の機械ではそこに作った物を誰でも書けるので、計る利用者が道具を書き換えられる（salon#9・#1062）。
+      # 置き場は次の手順で root の物にし、計る利用者が書けないことを確かめる手順が全てのファイルを調べる。
+      # 関所とその子が動かす node も、setup-node が node を置いた所（GitHub の機械では誰でも書ける）の物ではなく、
+      # root の置き場に写した物（/opt/forma-quality/node/bin/node。node はこの1つのファイルだけで動く）にする（salon#10・#1062）。
+      # node が部品を探す最後の場所（<prefix>/lib/node）も、その root の置き場の下になる
+      - if: steps.scope.outputs.code == 'true'
+        name: Playwright と axe-core を入れる（版を固定・Chromium だけ・入れるときの台本は動かさない）
+        id: quality-tools
+        # PR のファイル（作業場の .npmrc など）を読まない所で動かし、npm の置き場は空の専用の物を使う（PR-1022 中1・低5）
+        working-directory: ${{ runner.temp }}
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/forma-quality/ms-playwright
+        run: |
+          P=/opt/forma-quality/npm
+          sudo install -d -o "$(id -u)" -g "$(id -g)" -m 755 /opt/forma-quality /opt/forma-quality/ms-playwright "$P"
+          rm -rf "$RUNNER_TEMP/npm-cache-quality"
+          npm i --prefix "$P" --ignore-scripts --no-audit --no-fund --cache "$RUNNER_TEMP/npm-cache-quality" playwright@1.60.0 axe-core@4.14.0
+          node "$P/node_modules/playwright/cli.js" install --with-deps chromium
+          N=/opt/forma-quality/node
+          sudo install -d -o root -g root -m 755 "$N" "$N/bin"
+          sudo install -o root -g root -m 755 "$(readlink -f "$(command -v node)")" "$N/bin/node"
+          if [ "$("$N/bin/node" --version)" != "$(node --version)" ]; then echo "::error::写した node が動きません"; exit 1; fi
+          echo "node=$N/bin/node" >> "$GITHUB_OUTPUT"
+          echo "global=$P/node_modules" >> "$GITHUB_OUTPUT"
+      # 品質の関所の道具（scripts/quality）とプロダクトの通しの動き・計る画面の一覧（tests/e2e）を、このコミットの git の記録から出し、
+      # tests/ の下に関所を騙すのに使える書き方が無いことを確かめる（scripts/quality/scan.mjs。誤検知は scan-allow.json で許す）
+      - if: steps.scope.outputs.code == 'true'
+        name: 品質の関所の道具をこのコミットから出し、試験の禁じ手を確かめる
+        working-directory: ${{ runner.temp }}
+        shell: /usr/bin/env -i /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          unset LD_PRELOAD LD_LIBRARY_PATH NODE_OPTIONS BASH_ENV
+          W="${{ github.workspace }}"
+          SHA="${{ github.sha }}"
+          T="${{ runner.temp }}/quality"
+          g() { git -C "$W" --no-replace-objects -c core.fsmonitor=false -c core.untrackedCache=false "$@"; }
+          rm -rf "$T"
+          mkdir -p "$T"
+          g ls-tree -r -z --name-only "$SHA" -- scripts/quality tests/e2e | while IFS= read -r -d '' f; do
+            mkdir -p "$T/$(dirname "$f")"
+            g cat-file blob "$SHA:$f" > "$T/$f"
+          done
+          env -i PATH=/usr/bin:/bin "${{ steps.quality-tools.outputs.node }}" "$T/scripts/quality/scan.mjs" "$W"
+      # 計る利用者（sudo の無い別の利用者）を作り、道具とブラウザを root の物にする（計る利用者は読めるが書けない）
+      - if: steps.scope.outputs.code == 'true'
+        name: 計る利用者を作り、道具を root の置き場に置く
+        working-directory: ${{ runner.temp }}
+        run: |
+          sudo useradd --system --no-create-home --shell /usr/sbin/nologin forma-app
+          sudo useradd --system --no-create-home --shell /usr/sbin/nologin forma-e2e
+          sudo rm -rf /opt/forma-quality/tools
+          sudo cp -R "$RUNNER_TEMP/quality" /opt/forma-quality/tools
+          sudo chown -R root:root /opt/forma-quality
+          sudo chmod -R a+rX,go-w /opt/forma-quality
+          sudo install -d -o forma-app -g forma-app -m 755 /opt/forma-app
+          sudo install -d -o forma-e2e -g forma-e2e -m 700 /opt/forma-e2e
+      - if: steps.scope.outputs.code == 'true'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: quality-app
+          path: ${{ runner.temp }}/quality-app
+      # 広げるのは forma-app（その利用者が書ける所にしか書けない）
+      - if: steps.scope.outputs.code == 'true'
+        name: 組み立てた物を計るサーバーの利用者の置き場に広げる
+        run: sudo -n -u forma-app tar -xzf - -C /opt/forma-app < "$RUNNER_TEMP/quality-app/quality-app.tgz"
+      - if: steps.scope.outputs.code == 'true'
+        name: 計る利用者が sudo を使えず、道具と CI の記録のファイルを書けないこと
+        env:
+          NODE: ${{ steps.quality-tools.outputs.node }}
+          TOOLS: ${{ steps.quality-tools.outputs.global }}
+        run: |
+          # 計る利用者が入れない作業場ではなく / から調べる（find が元の場所へ戻れずに落ちないように）
+          cd /
+          bad=0
+          # 道具（Playwright・axe-core）は root の置き場の中だけから読む（run.mjs も置き場の外の物を断る）
+          case "$TOOLS/" in /opt/forma-quality/*) ;; *) echo "::error::計る道具の置き場が root の置き場の外です（$TOOLS）"; bad=1 ;; esac
+          if [ ! -f "$TOOLS/playwright/package.json" ] || ! o=$(find "$TOOLS" ! -user root -print -quit 2>&1) || [ -n "$o" ]; then
+            echo "::error::Playwright と axe-core の置き場に root の物でないファイルがあります（$o）"; bad=1
+          fi
+          # node が部品を探す最後の場所（<node の prefix>/lib/node。node_modules に無い部品、たとえば Playwright の中の ws が試しに読む
+          # bufferutil を、ここから読む）。runner の process（sudo を持つ）がここから読まないよう、無いことと、計る利用者が lib を書けないことを確かめる
+          # 関所が動かす node は root の置き場に写した物だけ（setup-node の置き場の node は誰でも書けるので使わない。salon#10）
+          if [ "$NODE" != /opt/forma-quality/node/bin/node ] || [ "$(stat -c %U "$NODE" 2>/dev/null)" != "root" ]; then echo "::error::関所の node が root の置き場の物ではありません（$NODE）"; bad=1; fi
+          NODE_PREFIX=$(dirname "$(dirname "$NODE")")
+          if [ -e "$NODE_PREFIX/lib/node" ] || [ -L "$NODE_PREFIX/lib/node" ]; then echo "::error::$NODE_PREFIX/lib/node があります（node が部品を探す最後の場所）"; bad=1; fi
+          for u in forma-app forma-e2e; do
+            if sudo -n -u "$u" sudo -n true 2>/dev/null; then echo "::error::$u が sudo を使えます"; bad=1; fi
+            for f in "$GITHUB_ENV" "$GITHUB_PATH" "$GITHUB_OUTPUT" "$(dirname "$GITHUB_ENV")" "$RUNNER_TEMP" "$GITHUB_WORKSPACE" \
+              /opt/forma-quality /opt/forma-quality/tools/scripts/quality /opt/forma-quality/tools/scripts/quality/run.mjs /opt/forma-quality/ms-playwright \
+              "$TOOLS" "$TOOLS/playwright" "$TOOLS/playwright-core" "$TOOLS/axe-core" "$NODE" "$(dirname "$NODE")" "$NODE_PREFIX" "$NODE_PREFIX/lib" "$NODE_PREFIX/lib/node"; do
+              if sudo -n -u "$u" test -w "$f"; then echo "::error::$u が $f を書けます"; bad=1; fi
+            done
+            # root の置き場の全てのファイルと置き場（道具・Playwright・axe-core・ブラウザ）を、その利用者で調べる。読めない所があっても赤
+            if ! w=$(sudo -n -u "$u" find /opt/forma-quality -writable -print -quit 2>&1) || [ -n "$w" ]; then
+              echo "::error::$u が root の置き場の中を書ける・調べられません（$w）"; bad=1
+            fi
+          done
+          if sudo -n -u forma-e2e test -w /opt/forma-app; then echo "::error::forma-e2e が計るサーバーの置き場を書けます"; bad=1; fi
+          exit "$bad"
+      # 計ってから判定するまでを1つの process（run.mjs、runner）のメモリの中で行い、終わりの値で決める。記録（report.json）は判定に使わない
+      - if: steps.scope.outputs.code == 'true'
+        name: 品質の関所（通しの動き・axe の AA・LCP・INP・CLS を計って判定する。基準を超えたら赤。本物の鍵・DB は使わない）
+        shell: /usr/bin/env -i /usr/bin/bash --noprofile --norc -eo pipefail {0}
+        run: |
+          unset LD_PRELOAD LD_LIBRARY_PATH NODE_OPTIONS BASH_ENV
+          Q=/opt/forma-quality
+          NODE="${{ steps.quality-tools.outputs.node }}"
+          H="${{ runner.temp }}/quality-home"
+          # runner だけの置き場（計る利用者が node の部品などを置けないように 700）
+          install -d -m 700 "$H"
+          cd "$Q/tools"
+          # 鍵と DB の住所は形を満たすだけの値（ログインの要る画面はログインへ送られる）。
+          # Playwright の中の ws に、入れていない部品（bufferutil・utf-8-validate）を探させない（node_modules の外から読まない。守りの重ね）
+          env -i PATH="${NODE%/*}:/usr/bin:/bin" HOME="$H" TMPDIR="$H" PLAYWRIGHT_BROWSERS_PATH="$Q/ms-playwright" WS_NO_BUFFER_UTIL=1 WS_NO_UTF_8_VALIDATE=1 \
+            NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_PUBLISHABLE_KEY=placeholder DATABASE_URL=postgres://127.0.0.1:1/none \
+            "$NODE" "$Q/tools/scripts/quality/run.mjs" --root "$Q/tools" --app /opt/forma-app --app-user forma-app \
+            --e2e-user forma-e2e --e2e-home /opt/forma-e2e --global "${{ steps.quality-tools.outputs.global }}" --record "${{ runner.temp }}/quality-report.json"
+  parts:
+    name: parts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: FORMA から取り込んだ部品が書き換えられていないこと、差しかえが色と文字だけであること
+        run: node scripts/check-parts.mjs
+      - name: main からの自動の本番公開が止まっていること（vercel.json。本番に出すのは FORMA の「本番に公開する」だけ）
+        run: |
+          if ! jq -e '(.git.deploymentEnabled == false) or (.git.deploymentEnabled.main == false)' vercel.json > /dev/null; then
+            echo "::error::vercel.json の git.deploymentEnabled.main が false ではありません（main からの自動の本番公開を止めてください）"
+            exit 1
+          fi
+
+  audit:
+    name: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm audit --omit=dev --audit-level=high
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-24.04
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: gitleaks を入れる（チェックサムを確かめる）
+        run: |
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          rm gitleaks.tar.gz
+      - name: 全ての履歴を調べる
+        run: ./gitleaks git . --redact --verbose --exit-code 1
+
+  migrations:
+    name: migrations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PR の取り込みのコミットとその親（main の先）だけ。変わった所を比べるため
+          fetch-depth: 2
+          persist-credentials: false
+      - name: 変わった所を調べる
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true; db=true
+          if [ "$EVENT" = "pull_request" ] && files=$(git diff --no-renames --name-only HEAD^1 HEAD) && [ -n "$files" ]; then
+            if ! printf '%s\n' "$files" | grep -qvE '^(docs/.*|[^/]+)\.md$'; then code=false; fi
+            if ! printf '%s\n' "$files" | grep -qE '^(supabase/|\.github/workflows/ci\.yml$)'; then db=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "db=$db" >> "$GITHUB_OUTPUT"
+          echo "コードの検査：$code／DB の組み立て：$db"
+      - name: RLS を外す書き方がないこと
+        run: |
+          if grep -niE 'disable[[:space:]]+row[[:space:]]+level[[:space:]]+security|no[[:space:]]+force[[:space:]]+row[[:space:]]+level[[:space:]]+security' supabase/migrations/*.sql; then
+            echo "::error::マイグレーションに RLS を外す書き方があります"
+            exit 1
+          fi
+      # 空の DB の組み立ては数分かかる。supabase/ もこのファイルも変わっていなければ、結果は main と同じなので飛ばす
+      - if: steps.scope.outputs.db == 'true'
+        uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 2.120.0
+      - if: steps.scope.outputs.db == 'true'
+        name: 空のDBにマイグレーションを順に当てる
+        run: supabase db start
+      - if: steps.scope.outputs.db == 'true'
+        name: 全てのテーブルで RLS が有効なこと
+        env:
+          PGURL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          off=$(psql "$PGURL" -v ON_ERROR_STOP=1 -tAc "select string_agg(n.nspname || '.' || c.relname, ', ') from pg_namespace n join pg_class c on c.relnamespace = n.oid where n.nspname in ('app', 'public') and c.relkind in ('r', 'p') and not c.relrowsecurity")
+          if [ -n "$off" ]; then echo "::error::RLS が無効なテーブルがあります: $off"; exit 1; fi
+      # FORMA が作った壁の試験（tests/forma-walls/*.sql）を、マイグレーションを当てたこの DB に流す（FORMA のカード GUARDED-RECHECK）。
+      # 試験は FORMA が足したマイグレーションの新しい表ごとに決まった形で作り、作り手は書けない。FORMA は取り込む前に同じ物を作り直して照らし、
+      # このファイルの1行目の印を見て、この検査の合格を「新しい表ごとに、利用者 A の行を別の利用者 B が見えない・書けない・消せない・A の名前で足せない、
+      # ログインしていない人が何も見えない」の合格として、人を待たずに取り込む。プロダクトのコードはここでは動かさない。
+      # 試しの行は DB の持ち主の役で置き、確かめは authenticated と anon の役に切り替えてする。どの試験も最後に rollback する
+      - if: steps.scope.outputs.db == 'true'
+        name: FORMA が作った壁の試験を、マイグレーションを当てた DB に流す
+        env:
+          PGURL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          shopt -s nullglob
+          files=(tests/forma-walls/*.sql)
+          echo "FORMA が作った壁の試験：${#files[@]} 件"
+          for f in "${files[@]}"; do
+            if ! psql "$PGURL" -X -q -v ON_ERROR_STOP=1 -f "$f"; then
+              echo "::error file=$f::壁の試験が落ちました（別の利用者かログインしていない人に、行が見える・書ける・消せる・足せる）"
+              exit 1
+            fi
+          done

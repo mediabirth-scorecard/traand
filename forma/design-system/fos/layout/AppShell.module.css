@@ -1,0 +1,370 @@
+/* 枠。compact（1024 未満）：上の帯 56＋中身＋下の行き先 64。wide：横の行き先 240＋中身（型が最大 1120 で中央に寄せる）。
+   下に固定する物（型の actionbar・トースト）は --fos-dock（下の行き先の高さ）の上に置く */
+.shell {
+  /* 重なりの段（型の中はこの5つだけ。下に固定する帯 < 上の帯・下の行き先 < 下から出る面 < トースト < 本文へ） */
+  --fos-z-bar: 20;
+  --fos-z-chrome: 30;
+  --fos-z-sheet: 40;
+  --fos-z-toast: 50;
+  --fos-z-skip: 60;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--type-body-font-family);
+}
+.app {
+  --fos-dock: calc(var(--layout-tabbar) + env(safe-area-inset-bottom, 0px));
+  --fos-dock-safe: 0px;
+}
+.focus,
+.public {
+  --fos-dock: 0px;
+  --fos-dock-safe: env(safe-area-inset-bottom, 0px);
+}
+
+.skip {
+  position: absolute;
+  z-index: var(--fos-z-skip);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-hit);
+  box-sizing: border-box;
+  left: var(--space-4);
+  top: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--ink);
+  color: var(--on-ink);
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- 上の帯 ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--fos-z-chrome);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: var(--layout-topbar);
+  padding: 0 var(--space-4);
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--layout-hit);
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brand:focus-visible,
+.topCount:focus-visible,
+.exit:focus-visible,
+.avatar:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+.topEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+.topCount,
+.exit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--layout-hit);
+  padding: 0 var(--space-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.exit {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--layout-hit);
+  height: var(--layout-hit);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.avatarDot {
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+.avatarPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+.moreText {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- 件数（赤で塗らない） ---------- */
+.count {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: var(--space-6);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+/* ---------- 横の行き先（wide だけ） ---------- */
+.side {
+  display: none;
+}
+.sideBrand {
+  padding: 0 var(--space-3);
+}
+.sideNav {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.navGroup {
+  display: grid;
+  gap: var(--space-1);
+}
+.groupLabel {
+  padding: 0 var(--space-3);
+  color: var(--ink-muted);
+}
+.navList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.sideItem,
+.sheetItem {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--layout-hit);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  font-weight: var(--type-label-font-weight);
+  text-decoration: none;
+}
+.sideItem:hover,
+.sheetItem:hover {
+  color: var(--ink);
+  background: var(--surface-sunk);
+}
+.sideItem[aria-current="page"],
+.sheetItem[aria-current="page"] {
+  color: var(--ink);
+  background: var(--surface);
+}
+.sideItem:focus-visible,
+.sheetItem:focus-visible,
+.accountLink:focus-visible,
+.plainLink:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.account {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.accountLink {
+  display: grid;
+  min-height: var(--layout-hit);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+.accountName {
+  font-weight: var(--type-label-font-weight);
+}
+.muted {
+  color: var(--ink-muted);
+}
+.plainLink {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--layout-hit);
+  padding: 0 var(--space-3);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.plainLink:hover {
+  background: var(--surface-sunk);
+}
+.signOut {
+  margin: 0;
+}
+
+/* ---------- 中身 ---------- */
+/* 行き先の無い枠（focus・public）では、入力と段の一列を中央に置く（横の行き先がある app では左寄せ） */
+.focus > .main > *,
+.public > .main > * {
+  margin-inline: auto;
+}
+.main {
+  display: block;
+  min-width: 0;
+  padding-bottom: var(--fos-dock);
+}
+
+/* ---------- 下の行き先（compact だけ。文字だけ、今いる所は ink の文字と上端の 2px の線） ---------- */
+.tabbar {
+  position: fixed;
+  z-index: var(--fos-z-chrome);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  height: var(--fos-dock);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.tabList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  height: var(--layout-tabbar);
+}
+.tabCell {
+  min-width: 0;
+}
+.tabItem {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--space-1);
+  background: none;
+  border: 0;
+  border-top: 2px solid transparent;
+  color: var(--ink-muted);
+  text-decoration: none;
+  cursor: pointer;
+}
+.tabItem[aria-current="page"] {
+  color: var(--ink);
+  border-top-color: var(--ink);
+}
+.tabItem:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+/* ---------- その他（部品の Sheet の中身） ---------- */
+.sheetBody {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* ---------- トースト（1つ。wide は右下、compact は下の行き先の上の中央） ---------- */
+.toast {
+  position: fixed;
+  z-index: var(--fos-z-toast);
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: calc(var(--fos-dock) + var(--space-4));
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.toast > * {
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  .app {
+    display: grid;
+    grid-template-columns: var(--layout-nav) minmax(0, 1fr);
+    --fos-dock: 0px;
+  }
+  .app > .topbar {
+    display: none;
+  }
+  .side {
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--space-6);
+    height: 100vh;
+    height: 100dvh;
+    padding: var(--space-6) var(--space-4);
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+  }
+  .tabbar {
+    display: none;
+  }
+  .topbar {
+    padding: 0 var(--space-8);
+  }
+  .toast {
+    left: auto;
+    right: var(--space-8);
+    bottom: var(--space-8);
+    justify-content: flex-end;
+  }
+}

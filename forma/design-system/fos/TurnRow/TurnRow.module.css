@@ -1,0 +1,90 @@
+/* TurnRow（第19版）。1行：Lamp（sm）＋要約1文（伸びて「…」）＋待ち時間（等幅数字）＋弱いボタン。行の間は line。 */
+
+.list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--layout-hit);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+button.open {
+  cursor: pointer;
+}
+
+button.open:hover .summary {
+  text-decoration: underline;
+}
+
+button.open:focus-visible {
+  outline: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.waited {
+  flex: none;
+  color: var(--ink-muted);
+  font-family: var(--type-num-sm-font-family);
+  font-size: var(--type-num-sm-font-size);
+  line-height: var(--type-num-sm-line-height);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 390：要約と待ち時間を縦に積む。縦に積むと、行の向きの baseline のままでは中身の幅まで広がって右へはみ出し、
+   「承認する」と重なる。横いっぱいに伸ばし（stretch）、要約は2行で切る */
+@media (max-width: 480px) {
+  .open {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

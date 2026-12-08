@@ -1,0 +1,94 @@
+/* ボタン（FORMA 4.0、棚66）。墨の塗り（primary）と文字だけ（secondary・text）の2種類だけ。影・グラデーションなし。
+   色・文字・余白・角はトークンだけを使う（docs/design/mihon/README.md）。 */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-label-font-weight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition-property: background-color, color, opacity, text-decoration-color;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
+}
+
+/* ホバーは少し薄く、押している間はもう一段薄く（形は変えない。影も沈みもしない） */
+.button:hover:not(:disabled):not([aria-disabled="true"]) {
+  opacity: 0.86;
+}
+
+.button:active:not(:disabled):not([aria-disabled="true"]) {
+  opacity: 0.72;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* 墨の塗り：主のボタン。1画面に1つ。押せないときの面は --button-off（文字だけの種類は透明） */
+.primary,
+.ink {
+  --button-off: var(--line);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* 文字だけ：墨の 1px の下線（区切りの線の色とは別の物に見える） */
+.secondary,
+.text {
+  padding-inline: 0;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* 押せない形は1つ（どの種類でも同じ）。種類の色より後に書き、:disabled と aria-disabled の両方に効かせる */
+.button:disabled,
+.button[aria-disabled="true"] {
+  background: var(--button-off, transparent);
+  color: var(--gray-2);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* 詰めた行（表の中など）。文字は補足の 14px */
+.sm {
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  font-size: var(--type-small-font-size);
+  line-height: var(--type-small-line-height);
+}
+
+.secondary.sm,
+.text.sm {
+  padding-inline: 0;
+}
+
+/* 指で押す画面では、押しやすさのため主のボタンと同じ 48 にする */
+@media (pointer: coarse) {
+  .sm {
+    min-height: var(--control-height);
+  }
+}
+
+.lg {
+  padding: 0 var(--space-6);
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}

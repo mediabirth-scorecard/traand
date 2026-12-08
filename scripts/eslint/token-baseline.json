@@ -1,0 +1,12 @@
+{
+  "note": "FORMA から届いた時点で残っている物（型 case-ledger 1.0.0 の画面）。新しく足した物だけ lint で落とす。FORMA が型を棚の部品で作り直したら消える。手で増やさない",
+  "files": {
+    "app/cases/[id]/page.tsx": {
+      "shelf: <button>": 1
+    },
+    "app/cases/page.tsx": {
+      "shelf: <button>": 1,
+      "shelf: <table>": 1
+    }
+  }
+}

@@ -1,0 +1,49 @@
+/* FORMA 4.0 の部品のための互換の別名（FORMA 4.0 の名前 → FOS の名前）。components/tokens/fos-aliases.ts から作る（npm run tokens:css）。手で書き換えない。 */
+/* FOS のトークン（fos/tokens/tokens.css）の後に読む。FORMA 本体は読まない */
+:root {
+  --paper: var(--surface);
+  --gray-1: var(--ink-muted);
+  --gray-2: var(--ink-muted);
+  --ok: var(--done-ink);
+  --halt: var(--caution-ink);
+  --danger: var(--stop-ink);
+  --brand: var(--ink);
+  --on-brand: var(--on-ink);
+  --brand-soft: var(--surface-sunk);
+  --status-pass: var(--done-ink);
+  --status-fail: var(--stop-ink);
+  --status-unchecked: var(--ink-muted);
+  --on-status: var(--on-done);
+  --illust-sky: var(--ink-muted);
+  --illust-sun: var(--ink-muted);
+  --illust-coral: var(--ink-muted);
+  --type-question-font-family: var(--type-title-font-family);
+  --type-question-font-size: var(--type-title-font-size);
+  --type-question-line-height: var(--type-title-line-height);
+  --type-question-font-weight: var(--type-title-font-weight);
+  --type-display-font-family: var(--type-title-font-family);
+  --type-display-font-size: var(--type-title-font-size);
+  --type-display-line-height: var(--type-title-line-height);
+  --type-display-font-weight: var(--type-title-font-weight);
+  --type-small-font-family: var(--type-body-sm-font-family);
+  --type-small-font-size: var(--type-body-sm-font-size);
+  --type-small-line-height: var(--type-body-sm-line-height);
+  --type-small-font-weight: var(--type-body-sm-font-weight);
+  --type-id-font-family: var(--type-num-sm-font-family);
+  --type-id-font-size: var(--type-num-sm-font-size);
+  --type-id-line-height: var(--type-num-sm-line-height);
+  --type-id-font-weight: var(--type-num-sm-font-weight);
+  --space-24: 96px;
+  --measure-text: 40em;
+  --radius-md: var(--radius-sm);
+  --shadow-block: none;
+  --control-height: 48px;
+  --motion-fast: var(--dur-fast);
+  --motion-base: var(--dur-move);
+  --motion-slow: var(--dur-base);
+  --motion-page: var(--dur-move);
+  --motion-breath: var(--dur-breathe);
+  --motion-fill: var(--dur-base);
+  --motion-ease: var(--ease-instrument);
+  --motion-ease-out: var(--ease-instrument);
+}

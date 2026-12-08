@@ -1,0 +1,55 @@
+/* MetricTile（DS v18 bundle.css「MetricTile」）。角は radius-lg、内側は space-8、高さは最小 224px（giant は 280px）。 */
+
+.tile {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 224px;
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+}
+
+.giant {
+  min-height: 280px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.index {
+  color: var(--fos-muted-sm, var(--fos-muted, var(--ink-muted)));
+  font-family: var(--type-index-label-font-family);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-index-label-font-size);
+  line-height: var(--type-index-label-line-height);
+  font-weight: var(--type-index-label-font-weight);
+  letter-spacing: var(--type-index-label-letter-spacing);
+  white-space: nowrap;
+}
+
+/* 数字の欄は BigNumber の入れ物（container-type）。狭いタイルでは BigNumber が1段小さい数字の段に下がる（切らない・はみ出さない） */
+.num {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.foot {
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+/* 390：内側を space-6 に */
+@media (max-width: 480px) {
+  .tile {
+    padding: var(--space-6);
+  }
+}

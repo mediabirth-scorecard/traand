@@ -1,0 +1,88 @@
+/* Evidence（第19版）。証拠の札を方眼に並べる（幅の広い画面は3列、狭い画面は1列）。札は surface に line の枠。 */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.figure {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+}
+
+.frame {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.quote {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-muted);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.hit {
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.around {
+  margin: 0 var(--space-1);
+}
+
+.caption {
+  display: grid;
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source {
+  color: var(--ink-muted);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+}

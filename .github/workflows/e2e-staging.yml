@@ -1,0 +1,124 @@
+# forma-e2e-staging: 1
+# 検証の住所での画面の通しテスト（FORMA のひな形。関所2 の l2-g2・関所4 の l4-g1。FORMA の #1223 が main の先頭の版のジョブ e2e-staging の結果を証跡にする）。
+# 確かめること：検証の住所で、ログイン → 人の招待 → 招待された人のログイン が画面で動く（期待と違えば落ちる）。
+# 動くのは、検証に公開した版（枝 staging。FORMA の「検証に公開する」が main の版をそのまま置く）の Vercel の公開が成功した知らせ（deployment_status）と、
+# 枝 staging で手で動かしたときだけ。結果はその版（= main の先頭の版）に付く。
+# ログインするのは FORMA が検証の Supabase にだけ作った試しの人2人（招く人・招かれる人）。パスワードは GitHub の Environment staging-e2e の秘密だけにあり
+# （FORMA が置く。枝 staging だけが使える）、root の置き場の台本（harness.mjs）だけが読む。
+# この job ではプロダクトのコードを sudo を持つ利用者で一切動かさない：プロダクトが書くのは「招待の画面の住所と押す物」の宣言（tests/e2e-staging/invite.json。
+# データとして読む）だけ。検証の住所の画面のコードが動くブラウザは sudo の無い別の利用者 forma-e2e で動かし、台本が CDP でつなぐ。
+# 合否は台本が自分で確かめた値だけで決める（招かれる人が招待の前は入っていない → 招待の後に入れる）。宣言が無ければ飛ばす（関所では未確認のまま人の証拠）。
+# 確かめる住所は FORMA が置いた E2E_BASE_URL（枝 staging の住所）だけ。知らせに入っている住所は使わない（Cookie をほかの住所へ送らない）。
+# 検証ではメールを送らない（鍵は本番にだけ、#1208）。招かれた人は画面の中の知らせで招待を受ける
+# 確かめ方（E2E_MODE：invite か auto-join）は FORMA が事業定義から決めて Environment に置く。宣言の mode と違えば台本が落とす。
+# 通った確かめ方は、印のジョブ e2e-staging-mode-<確かめ方> の名前に残す（FORMA の関所の証跡が読む。#1223）
+name: e2e-staging
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-staging-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: e2e-staging-plan
+    # 枝 staging の公開の成功だけ（ほかの枝・本番・途中の知らせでは動かない）。手で動かすのも枝 staging だけ
+    if: >-
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.ref == 'staging')
+      || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/staging')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      spec: ${{ steps.plan.outputs.spec }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: プロダクトの宣言があるか
+        id: plan
+        run: |
+          if git cat-file -e "$GITHUB_SHA:tests/e2e-staging/invite.json" 2>/dev/null; then echo "spec=true" >> "$GITHUB_OUTPUT"; else
+            echo "::warning::tests/e2e-staging/invite.json がありません（招待の画面の住所と押す物の宣言）。e2e-staging は飛ばします（関所では未確認のまま）"; echo "spec=false" >> "$GITHUB_OUTPUT"; fi
+
+  e2e-staging:
+    name: e2e-staging
+    needs: plan
+    if: ${{ needs.plan.outputs.spec == 'true' }}
+    runs-on: ubuntu-24.04
+    environment: staging-e2e
+    timeout-minutes: 20
+    outputs:
+      # 台本が宣言と突き合わせた確かめ方（FORMA が置いた値。台本が通ったときだけ印のジョブが動く）
+      mode: ${{ vars.E2E_MODE == 'auto-join' && 'auto-join' || 'invite' }}
+    env:
+      E: /opt/forma-e2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # 台本・宣言はこの版の git の記録から、node は root の置き場に写す。Playwright（版を固定・Chromium だけ・入れるときの台本は動かさない）も root の置き場に置く。
+      # ブラウザを動かす利用者 forma-e2e を作り、sudo を使えないこと・台本と CI の記録のファイルを書けないことを確かめる
+      - name: 台本と道具を root の置き場に置き、ブラウザの利用者を作る
+        working-directory: ${{ runner.temp }}
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/forma-e2e/ms-playwright
+        run: |
+          sudo install -d -o root -g root -m 755 "$E" "$E/tools" "$E/node" "$E/node/bin"
+          sudo install -o root -g root -m 755 "$(readlink -f "$(command -v node)")" "$E/node/bin/node"
+          for f in .github/e2e-staging/harness.mjs tests/e2e-staging/invite.json; do
+            git -C "$GITHUB_WORKSPACE" cat-file blob "$GITHUB_SHA:$f" | sudo tee "$E/tools/$(basename "$f")" > /dev/null
+          done
+          sudo chmod 644 "$E/tools/"*
+          sudo install -d -o "$(id -u)" -g "$(id -g)" -m 755 "$E/npm" "$E/ms-playwright"
+          npm i --prefix "$E/npm" --ignore-scripts --no-audit --no-fund --cache "$RUNNER_TEMP/npm-cache-e2e" playwright@1.60.0
+          node "$E/npm/node_modules/playwright/cli.js" install --with-deps chromium
+          sudo chown -R root:root "$E/npm" "$E/ms-playwright"
+          sudo chmod -R a+rX,go-w "$E"
+          sudo useradd --system --no-create-home --shell /usr/sbin/nologin forma-e2e
+          sudo install -d -o forma-e2e -g forma-e2e -m 700 /opt/forma-e2e-home
+          if sudo -n -u forma-e2e sudo -n true 2>/dev/null; then echo "::error::forma-e2e が sudo を使えます"; exit 1; fi
+          for f in "$GITHUB_ENV" "$GITHUB_PATH" "$GITHUB_OUTPUT" "$GITHUB_WORKSPACE" "$RUNNER_TEMP" "$E" "$E/tools" "$E/tools/harness.mjs" "$E/node/bin/node" "$E/npm" "$E/ms-playwright"; do
+            if sudo -n -u forma-e2e test -w "$f"; then echo "::error::forma-e2e が $f を書けます"; exit 1; fi
+          done
+          if ! w=$(sudo -n -u forma-e2e find "$E" -writable -print -quit 2>&1) || [ -n "$w" ]; then echo "::error::forma-e2e が root の置き場の中を書けます（$w）"; exit 1; fi
+      # 秘密を読むのはこの手順の台本（root の置き場の node と harness.mjs）だけ。プロダクトのコードは読み込まない（宣言はデータ）。
+      # ブラウザは forma-e2e で動き、台本は CDP でつなぐ
+      - name: ログイン → 人の招待 → 招待された人のログイン（画面の通しテスト）
+        env:
+          E2E_BASE_URL: ${{ vars.E2E_BASE_URL }}
+          E2E_SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+          E2E_PUBLISHABLE_KEY: ${{ vars.E2E_PUBLISHABLE_KEY }}
+          E2E_INVITER_EMAIL: ${{ vars.E2E_INVITER_EMAIL }}
+          E2E_INVITEE_EMAIL: ${{ vars.E2E_INVITEE_EMAIL }}
+          E2E_MODE: ${{ vars.E2E_MODE }}
+          E2E_INVITER_PASSWORD: ${{ secrets.E2E_INVITER_PASSWORD }}
+          E2E_INVITEE_PASSWORD: ${{ secrets.E2E_INVITEE_PASSWORD }}
+          # Vercel の守り（Deployment Protection）を越える自動の鍵（FORMA が置く秘密。変数ではない）。台本が検証の住所にだけ送る
+          E2E_VERCEL_BYPASS: ${{ secrets.E2E_VERCEL_BYPASS }}
+        run: |
+          cd /
+          env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" PLAYWRIGHT_BROWSERS_PATH="$E/ms-playwright" GITHUB_STEP_SUMMARY="$GITHUB_STEP_SUMMARY" \
+            E2E_BASE_URL="$E2E_BASE_URL" E2E_SUPABASE_URL="$E2E_SUPABASE_URL" E2E_PUBLISHABLE_KEY="$E2E_PUBLISHABLE_KEY" \
+            E2E_INVITER_EMAIL="$E2E_INVITER_EMAIL" E2E_INVITEE_EMAIL="$E2E_INVITEE_EMAIL" E2E_MODE="$E2E_MODE" \
+            E2E_INVITER_PASSWORD="$E2E_INVITER_PASSWORD" E2E_INVITEE_PASSWORD="$E2E_INVITEE_PASSWORD" E2E_VERCEL_BYPASS="$E2E_VERCEL_BYPASS" \
+            "$E/node/bin/node" "$E/tools/harness.mjs" run --spec "$E/tools/invite.json" --playwright "$E/npm/node_modules" \
+            --browser-user forma-e2e --home /opt/forma-e2e-home
+
+  # 通った確かめ方の印（何もしない。名前だけが FORMA に読まれる）。e2e-staging が通ったときだけ動く
+  mode:
+    name: e2e-staging-mode-${{ needs.e2e-staging.outputs.mode }}
+    needs: e2e-staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo "確かめ方：${{ needs.e2e-staging.outputs.mode }}"

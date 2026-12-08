@@ -1,0 +1,114 @@
+# forma-db-deploy: 2
+# 検証と本番の DB にマイグレーションを当てる（FORMA のひな形）。
+# 接続先（参照 ID・pooler のホスト）は Environment の変数、DB パスワードは Environment の秘密情報。どちらも FORMA が置く。
+# 検証は main への取り込みのたびに自動。本番は FORMA の「本番に公開する」（関所6 を通った版、T47）が、その版（sha）を入れて動かしたときだけ。
+# 本番のジョブが動くのは、動かしたのが FORMA の App（forma-sc-w0[bot]）か持ち主（mediabirth-scorecard）で（再実行した人も同じ）、版が 40 字の sha のときだけ。
+# FORMA は実行の題（run-name）の「送る版と一度きりの印」で自分の実行を見分ける。上の印の行（forma-db-deploy）は FORMA がひな形の形を確かめるのに使う
+name: db-deploy
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('db-deploy {0} {1}', inputs.sha, inputs.request) || 'db-deploy' }}
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - supabase/migrations/**
+      - .github/workflows/db-deploy.yml
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 本番 DB に当てる版（関所6 を通った版の sha。空なら検証だけ）
+        required: false
+        default: ""
+      request:
+        description: FORMA が付ける一度きりの印（本番に公開した記録の行の ID）。FORMA が自分の実行を見分けるのに使う
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-deploy
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    name: staging
+    if: github.event_name == 'push' || inputs.sha == ''
+    runs-on: ubuntu-24.04
+    environment: supabase-staging
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 2.120.0
+      - name: 接続文字列を作る（パスワードはエンコードして伏せる）
+        env:
+          DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
+        run: |
+          if [ -z "$DB_PASSWORD" ] || [ -z "$PROJECT_REF" ] || [ -z "$POOLER_HOST" ]; then
+            echo "::error::Environment supabase-staging の設定が足りません（FORMA の自動準備をやり直してください）"
+            exit 1
+          fi
+          encoded=$(jq -rn --arg p "$DB_PASSWORD" '$p | @uri')
+          echo "::add-mask::$encoded"
+          echo "SUPABASE_DB_URL=postgresql://postgres.${PROJECT_REF}:${encoded}@${POOLER_HOST}:5432/postgres" >> "$GITHUB_ENV"
+      - run: supabase db push --db-url "$SUPABASE_DB_URL"
+      - run: supabase migration list --db-url "$SUPABASE_DB_URL"
+
+  # 本番は送る版を取り出して当てる（検証のジョブは待たない。検証はその版より新しい main まで当たっていることがあるため）
+  production:
+    name: production
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.sha != ''
+      && (github.actor == 'forma-sc-w0[bot]' || github.actor == 'mediabirth-scorecard')
+      && (github.triggering_actor == 'forma-sc-w0[bot]' || github.triggering_actor == 'mediabirth-scorecard')
+    runs-on: ubuntu-24.04
+    environment: supabase-production
+    steps:
+      - name: 送る版と一度きりの印の形を確かめる
+        env:
+          SHA: ${{ inputs.sha }}
+          REQUEST: ${{ inputs.request }}
+        run: |
+          if ! printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "::error::送る版（sha）の形が違います"
+            exit 1
+          fi
+          if [ -n "$REQUEST" ] && ! printf '%s' "$REQUEST" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+            echo "::error::一度きりの印の形が違います"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 0
+      - name: 送る版が main の歴史の中にあることを確かめる
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$SHA" origin/main; then
+            echo "::error::送る版が main の歴史の中にありません"
+            exit 1
+          fi
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 2.120.0
+      - name: 接続文字列を作る（パスワードはエンコードして伏せる）
+        env:
+          DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          POOLER_HOST: ${{ vars.SUPABASE_POOLER_HOST }}
+        run: |
+          if [ -z "$DB_PASSWORD" ] || [ -z "$PROJECT_REF" ] || [ -z "$POOLER_HOST" ]; then
+            echo "::error::Environment supabase-production の設定が足りません（FORMA の自動準備をやり直してください）"
+            exit 1
+          fi
+          encoded=$(jq -rn --arg p "$DB_PASSWORD" '$p | @uri')
+          echo "::add-mask::$encoded"
+          echo "SUPABASE_DB_URL=postgresql://postgres.${PROJECT_REF}:${encoded}@${POOLER_HOST}:5432/postgres" >> "$GITHUB_ENV"
+      - run: supabase db push --db-url "$SUPABASE_DB_URL"
+      - run: supabase migration list --db-url "$SUPABASE_DB_URL"

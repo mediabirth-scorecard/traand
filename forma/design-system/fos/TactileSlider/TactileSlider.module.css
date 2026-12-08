@@ -1,0 +1,128 @@
+/* TactileSlider（DS v18 bundle.css「TactileSlider」）。溝は surface-sunk に line-strong の縁、満ちた分は ink。角は radius-full。
+   引いている間は dur-press で 0.98 に沈み、満ちる分はすぐ指に付いて動く。キーで変えたときは dur-move・ease-instrument。 */
+
+.wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wrapH {
+  flex-direction: row;
+  gap: var(--space-4);
+}
+
+.slider {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: 72px;
+  height: 176px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunk);
+  cursor: grab;
+  touch-action: none;
+  transition: transform var(--dur-settle) var(--ease-settle);
+}
+
+.horizontal {
+  width: 240px;
+  max-width: 100%;
+  height: 56px;
+}
+
+.drag {
+  cursor: grabbing;
+  transform: scale(0.98);
+  transition: transform var(--dur-press) var(--ease-instrument);
+}
+
+.slider:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.slider[aria-disabled="true"] {
+  cursor: not-allowed;
+  border-color: var(--line);
+}
+
+.fill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--ink);
+  transition:
+    height var(--dur-move) var(--ease-instrument),
+    width var(--dur-move) var(--ease-instrument);
+}
+
+.horizontal .fill {
+  top: 0;
+  right: auto;
+}
+
+.drag .fill {
+  transition: none;
+}
+
+.slider[aria-disabled="true"] .fill {
+  background: var(--line-strong);
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wrapH .meta {
+  align-items: flex-start;
+}
+
+.value {
+  color: var(--fos-fg, var(--ink));
+  font-family: var(--type-num-md-font-family);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-num-md-font-size);
+  line-height: var(--type-num-md-line-height);
+  font-weight: var(--type-num-md-font-weight);
+}
+
+.unit {
+  margin-left: var(--space-1);
+  font-family: var(--type-label-font-family);
+  font-size: var(--type-label-font-size);
+  font-weight: 500;
+}
+
+.cap {
+  color: var(--fos-muted, var(--ink-muted));
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+/* Windows のハイコントラスト（forced-colors）：量は満ちた分の塗りで見せるので、色を置き換えさせない（言葉と aria でも状態は伝わる） */
+@media (forced-colors: active) {
+  .slider {
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider,
+  .fill {
+    transition: none;
+  }
+
+  .drag {
+    transform: none;
+    transition: none;
+  }
+}

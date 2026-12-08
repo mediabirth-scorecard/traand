@@ -1,0 +1,123 @@
+/* Button（DS v18 bundle.css「Button」）。値は全て FOS のトークン（components/fos/tokens）。
+   高さ 44（sm 32）、角は radius-full、左右の内側は space-6。主の塗りは ink だけ（色の付いた主ボタンは作らない）。 */
+
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, color, border-color, text-decoration-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: linear;
+}
+
+.button:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.sm {
+  height: 32px;
+  padding: 0 var(--space-4);
+  font-size: var(--type-body-sm-font-size);
+}
+
+/* 主：ink の塗りに on-ink の文字。ホバーで ink-muted（on-ink との差は 4.5:1 以上） */
+.primary {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.primary:hover {
+  background: var(--ink-muted);
+}
+
+/* 弱い：line-strong の線（3:1 以上） */
+.quiet {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.quiet:hover {
+  background: var(--surface-sunk);
+}
+
+/* 文字だけ：下線は line-strong、ホバーで ink */
+.text {
+  padding: 0 var(--space-2);
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+
+.text:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* 丸い矢印（次へ進む）：44px の丸、ink の塗り */
+.round {
+  width: 44px;
+  padding: 0;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.round.sm {
+  width: 32px;
+  padding: 0;
+}
+
+.round svg {
+  width: 18px;
+  height: 18px;
+}
+
+.block {
+  display: flex;
+  width: 100%;
+}
+
+/* 押せない形は1つ：surface-sunk の面に ink-muted の文字。種類の色より後に書く */
+.button:disabled,
+.button[aria-disabled="true"] {
+  cursor: not-allowed;
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  border-color: transparent;
+  text-decoration: none;
+}
+
+/* 指で押す画面では、sm でも押せる広さを 44px にする（見た目の高さはそのまま、押せる所だけ広げる） */
+@media (pointer: coarse) {
+  .sm {
+    position: relative;
+  }
+
+  .sm::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

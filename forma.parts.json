@@ -1,0 +1,426 @@
+{
+  "formaVersion": 1,
+  "product": {
+    "id": "91dc7cb2-38f8-45e4-be09-bd55ef2cfbc5",
+    "symbol": "TRAAND"
+  },
+  "designSystem": {
+    "name": "fos-design-system",
+    "parts": [
+      {
+        "name": "fos-tokens",
+        "version": "3.0.0",
+        "path": "forma/design-system/fos/tokens",
+        "sha256": "3b3d1e52a363a6fd540d1832b80e5b17e36572ca34aa54dd00f15985c0f98a6b"
+      },
+      {
+        "name": "fos-button",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/Button",
+        "sha256": "50cce8fc221813eb2ab889f019ebc1e23f11b966658e242cfd7744a771c3e672"
+      },
+      {
+        "name": "fos-table",
+        "version": "1.1.0",
+        "path": "forma/design-system/fos/Table",
+        "sha256": "20f96dd8701ad11b96249bd0475e29619611b8685bd6b2b17d147685e4b1d3ec"
+      },
+      {
+        "name": "fos-field",
+        "version": "1.0.2",
+        "path": "forma/design-system/fos/Field",
+        "sha256": "f6e32486cef239c9a8d71f91001dddbaedba71e70a0dcbecc87fa573dbcfd4d8"
+      },
+      {
+        "name": "fos-choice",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/Choice",
+        "sha256": "bc64a8cc96b59100ef479478a34f729611d17a40321b9d0011208da618c8e3d4"
+      },
+      {
+        "name": "fos-switch",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/Switch",
+        "sha256": "de1871a883e8bb843aae84db4b26f12bcd857a2b54894a7c176faf6916560f1c"
+      },
+      {
+        "name": "fos-tabs",
+        "version": "1.0.1",
+        "path": "forma/design-system/fos/Tabs",
+        "sha256": "3d9089191ed953c3419a020bb393d3c513ba41dc64a10cbb6106866862354274"
+      },
+      {
+        "name": "fos-notice",
+        "version": "1.0.1",
+        "path": "forma/design-system/fos/Notice",
+        "sha256": "810c4be841870ac6fa2efb9a8cf9ac1103f9a50f68a261575b6428d1a09df088"
+      },
+      {
+        "name": "fos-empty-state",
+        "version": "2.0.0",
+        "path": "forma/design-system/fos/EmptyState",
+        "sha256": "ff20babf0070687009d3b903edbe3b6c93541f3957876b341d0d202e885504bb"
+      },
+      {
+        "name": "fos-approval-bar",
+        "version": "1.2.1",
+        "path": "forma/design-system/fos/ApprovalBar",
+        "sha256": "63f675d9f23e6a931343282c8fa24d2b6d232668ffa45a1a61b0c4a387331886"
+      },
+      {
+        "name": "fos-lamp",
+        "version": "2.0.0",
+        "path": "forma/design-system/fos/Lamp",
+        "sha256": "fac2ffa46f433ed65f63163d492575f2b6041a977e06b5be7712a947c2908ae2"
+      },
+      {
+        "name": "fos-line-badge",
+        "version": "1.1.0",
+        "path": "forma/design-system/fos/LineBadge",
+        "sha256": "a9d05babc625cd6dd317eacaf442971f9af46ca0dedcca3dc849af2ccf91466f"
+      },
+      {
+        "name": "fos-ai-working",
+        "version": "1.2.0",
+        "path": "forma/design-system/fos/AiWorking",
+        "sha256": "340701ffa39091bcf2dabab370c6f1251bbe661d8ad39ce57c500d2bd1b19e09"
+      },
+      {
+        "name": "fos-sheet",
+        "version": "1.1.0",
+        "path": "forma/design-system/fos/Sheet",
+        "sha256": "a1f9ba3677697b37600cce674c956a5a58b54e412302201f3b99168d6d710776"
+      },
+      {
+        "name": "fos-action-note",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/ActionNote",
+        "sha256": "00ad5e1c10c6d8a3d31fb33c2cb82e1690ea7009abd6377f7d25881a27a18f90"
+      },
+      {
+        "name": "fos-conversation",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/Conversation",
+        "sha256": "ecc55c987947a80fe5c6ecdfa488f17716462c3e63417c5405c2ab39a610c7f2"
+      },
+      {
+        "name": "fos-turn-row",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/TurnRow",
+        "sha256": "4e92380ad3e802cc8adb16098a19aa8350209165f0f5790614dd248a31564800"
+      },
+      {
+        "name": "fos-evidence",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/Evidence",
+        "sha256": "5bffae7251962f13b73c77d18ce172e1b30cecd415ffb27da1565bbb92c9afa8"
+      },
+      {
+        "name": "fos-big-number",
+        "version": "2.0.0",
+        "path": "forma/design-system/fos/BigNumber",
+        "sha256": "e14796084033984439ba7ce7a55ffb040dff5e511ca6a3d39186624ff3ef448c"
+      },
+      {
+        "name": "fos-gauge",
+        "version": "2.0.0",
+        "path": "forma/design-system/fos/Gauge",
+        "sha256": "54ae48f382ee0dfc2c15f8ff5f561938937f3589bc3a845c2ac206e9e58efab6"
+      },
+      {
+        "name": "fos-status-band",
+        "version": "2.0.0",
+        "path": "forma/design-system/fos/StatusBand",
+        "sha256": "52c15e9f7a542685a10237f17847a9d9c0237f9ec2e2622408cdc6d22d35875f"
+      },
+      {
+        "name": "fos-stop-panel",
+        "version": "2.1.0",
+        "path": "forma/design-system/fos/StopPanel",
+        "sha256": "a035e19d53ec3d821185fe7c57b39a7e4e082402fb3903115f5e0ab27f1d98f6"
+      },
+      {
+        "name": "fos-hero-headline",
+        "version": "1.1.0",
+        "path": "forma/design-system/fos/HeroHeadline",
+        "sha256": "57b8667c5e755c3d82f6dd0a8430ac9cc4f4b122feb59b07d684cb9a9ba1dc54"
+      },
+      {
+        "name": "fos-metric-tile",
+        "version": "1.0.1",
+        "path": "forma/design-system/fos/MetricTile",
+        "sha256": "637bbbbf0e05a11636cb05dcdb318573c5820c2590ab50c9d2584e25a23fc850"
+      },
+      {
+        "name": "fos-card-stack",
+        "version": "1.0.1",
+        "path": "forma/design-system/fos/CardStack",
+        "sha256": "97eaa255a4810d26620cbf40fa047526d98794f91d90099be9c51486ce0fb916"
+      },
+      {
+        "name": "fos-action-disc",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/ActionDisc",
+        "sha256": "8f197fb86e83431884ad5ffd99f5a07bae39a1df2a76cedb4ca3a4e55bf0b083"
+      },
+      {
+        "name": "fos-radial-mark",
+        "version": "1.0.1",
+        "path": "forma/design-system/fos/RadialMark",
+        "sha256": "9d2783dad0ea1fbf8abb8eae2d4d15293c8c159e7750c35d8eb5eac7919adeca"
+      },
+      {
+        "name": "fos-dot-field",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/DotField",
+        "sha256": "c621615e5dd52229abcf9d06068f997dddacd037138e81501ef139d3799d18a4"
+      },
+      {
+        "name": "fos-tactile-toggle",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/TactileToggle",
+        "sha256": "19a3fe620a5667a1c2b2edc2d235995fc88319664b153c7327c5296040741fc5"
+      },
+      {
+        "name": "fos-tactile-slider",
+        "version": "1.0.0",
+        "path": "forma/design-system/fos/TactileSlider",
+        "sha256": "3644e4448f9a40e82a779ab007f9de5e61bd421506050e617fe332a4ec879a32"
+      },
+      {
+        "name": "fos-layout",
+        "version": "1.2.0",
+        "path": "forma/design-system/fos/layout",
+        "sha256": "d27388d84dcd7b7de6ab038e008fa64a647ec50dca7ee5a5261481fb03d8cccb"
+      },
+      {
+        "name": "fos-internal",
+        "version": "1.2.0",
+        "path": "forma/design-system/fos/_internal",
+        "sha256": "442dbddce372bf9abdf5a4e7dfca41b70a6f3f64db201bf949a977290fd22e17"
+      },
+      {
+        "name": "fos-core",
+        "version": "1.2.0",
+        "path": "forma/design-system/fos",
+        "sha256": "61f09a561cbeedb6a4875da0fb6314808d574652c3846336a52cfe80c7b530e3",
+        "shallow": true
+      },
+      {
+        "name": "tokens",
+        "version": "4.1.0",
+        "path": "forma/design-system/tokens",
+        "sha256": "98d84a6bc2b8c29d04ce8753c513dbecd65e2280ee25c41120dd91728858bef3"
+      },
+      {
+        "name": "button",
+        "version": "2.0.0",
+        "path": "forma/design-system/Button",
+        "sha256": "4c91f817f5e31694cf59de62e32b5fb6b610878228b394ad6944b0f0a8f2df95"
+      },
+      {
+        "name": "lamp",
+        "version": "2.0.0",
+        "path": "forma/design-system/Lamp",
+        "sha256": "4835c5505f35ed8ae10543e760d97aee429566b53dafb5e7ac95c0db95233dc0"
+      },
+      {
+        "name": "table",
+        "version": "2.0.0",
+        "path": "forma/design-system/Table",
+        "sha256": "b1766cc8fa7665542be3a6dbf76827ef70a6fb0339af42d21331379fd2fd23c8"
+      },
+      {
+        "name": "service-logo",
+        "version": "2.0.0",
+        "path": "forma/design-system/ServiceLogo",
+        "sha256": "af8857227776b70cc672533c14bef306ecc309a5fea5a0c27f54274a1617166f"
+      },
+      {
+        "name": "help-tip",
+        "version": "2.0.0",
+        "path": "forma/design-system/HelpTip",
+        "sha256": "f68b97f8ebfa58a52ab13f7cdf73f71f18e33d4c987814a39882308dc6bdcf89"
+      },
+      {
+        "name": "card",
+        "version": "2.0.0",
+        "path": "forma/design-system/Card",
+        "sha256": "a9668e88347c6c873575bccf8505b7c7255d12a64bf17df9e72b7a200bd89c8e"
+      },
+      {
+        "name": "chip",
+        "version": "2.0.0",
+        "path": "forma/design-system/Chip",
+        "sha256": "ddff40c37840b7240de8731282a2af8c7f5900fd01cf2d02de00410ca3511e6b"
+      },
+      {
+        "name": "empty",
+        "version": "2.0.0",
+        "path": "forma/design-system/Empty",
+        "sha256": "5cc4d0719f577c55e61051d04121907eefe194920efc4c5010bc622788aa07c3"
+      },
+      {
+        "name": "skeleton",
+        "version": "2.0.0",
+        "path": "forma/design-system/Skeleton",
+        "sha256": "5e930ccff75f3e38393ebf18b056d91ddb6579e373abd5d29bef1656cf0f3296"
+      },
+      {
+        "name": "inline-error",
+        "version": "2.0.0",
+        "path": "forma/design-system/InlineError",
+        "sha256": "afb2dc0aed0d5732c823ebeb97c6263ec4632f03debf4fd840bb6f5730f86a6f"
+      },
+      {
+        "name": "steps",
+        "version": "2.0.1",
+        "path": "forma/design-system/Steps",
+        "sha256": "c0d6fff068ffe1879b98ef01567e24f6fb1e4ca1a26a581222bc40c0a6442f3c"
+      },
+      {
+        "name": "now-line",
+        "version": "2.0.0",
+        "path": "forma/design-system/NowLine",
+        "sha256": "39d7f53ec5cb604df800241be99469f5bd6bcade4fb1078ba3b17205325f0536"
+      },
+      {
+        "name": "check-item",
+        "version": "2.0.1",
+        "path": "forma/design-system/CheckItem",
+        "sha256": "3d3f6c14f0100fd6b8c6d58c9b7f22e18a9cd417ef90ee8b01da3b0cb50e24c9"
+      },
+      {
+        "name": "forma-core",
+        "version": "2.0.0",
+        "path": "forma/design-system",
+        "sha256": "b709522b52383397e2def94a9f89cc43fde289f32cedb673f7cf3b02ed44463e",
+        "shallow": true
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "app-secret",
+      "version": "1.0.0",
+      "path": "forma/modules/app-secret",
+      "sha256": "294817ffba50887fb93156de67cf1950729d084a28fd81d8db3d3733e0b51266",
+      "requires": []
+    },
+    {
+      "name": "approvals",
+      "version": "1.0.0",
+      "path": "forma/modules/approvals",
+      "sha256": "e50a2bcb14a11d1e2ba248ba5b1a54dd277829ae812d5e3972664e36abedfc53",
+      "requires": [
+        "audit-log",
+        "notifications"
+      ]
+    },
+    {
+      "name": "audit-log",
+      "version": "1.0.0",
+      "path": "forma/modules/audit-log",
+      "sha256": "c518919ecc229f2bb5cc2a8c750f81862e40166dca6bd4a7d92563aa77d2a2ea",
+      "requires": []
+    },
+    {
+      "name": "legal",
+      "version": "1.1.0",
+      "path": "forma/modules/legal",
+      "sha256": "a03c7658ed6d74562315c8e203b023fc699023f808e728b434c8731bf53619c3",
+      "requires": []
+    },
+    {
+      "name": "login",
+      "version": "1.3.0",
+      "path": "forma/modules/login",
+      "sha256": "152c1dc1bf3e6d8bec2e121d390379dcb3c6d6a1bdb2cf66c2a98ff26c6ac3c7",
+      "requires": [
+        "audit-log"
+      ]
+    },
+    {
+      "name": "monitoring",
+      "version": "1.2.0",
+      "path": "forma/modules/monitoring",
+      "sha256": "5a00e9971ffcd88f8b9708e17c3c263a14b9eb693906fc18f82afaf480992cf2",
+      "requires": []
+    },
+    {
+      "name": "notifications",
+      "version": "1.1.0",
+      "path": "forma/modules/notifications",
+      "sha256": "4456f394266def94ef0aed9493c06bb40652bcf7e43d13911410b71c2ae47404",
+      "requires": [
+        "audit-log"
+      ]
+    },
+    {
+      "name": "product-admin",
+      "version": "1.1.0",
+      "path": "forma/modules/product-admin",
+      "sha256": "0776726f9f4c639fe1b69ab44cee529a1477d83868316ebf0afb7c2a215296a8",
+      "requires": [
+        "login",
+        "audit-log"
+      ]
+    },
+    {
+      "name": "profile",
+      "version": "1.2.0",
+      "path": "forma/modules/profile",
+      "sha256": "f431656da96239f35adc5dc0f3d01f05f771fa6177c5b0a93483b8a68e5058d5",
+      "requires": [
+        "login",
+        "audit-log",
+        "notifications"
+      ]
+    }
+  ],
+  "overridable": {
+    "variables": [
+      "--ground",
+      "--surface",
+      "--surface-sunk",
+      "--grid",
+      "--line",
+      "--line-strong",
+      "--face-olive",
+      "--face-sage",
+      "--face-mist",
+      "--face-apricot",
+      "--face-pink",
+      "--face-brick",
+      "--earth-sand",
+      "--earth-khaki",
+      "--earth-sage",
+      "--earth-olive",
+      "--earth-clay",
+      "--signal-yellow",
+      "--signal-orange",
+      "--signal-green",
+      "--signal-oxblood",
+      "--font-display",
+      "--font-sans",
+      "--font-mono"
+    ],
+    "fixedPrefixes": [
+      "--space-",
+      "--radius-",
+      "--shadow-",
+      "--focus-ring",
+      "--dur-",
+      "--ease-",
+      "--delay-",
+      "--stagger-",
+      "--motion-",
+      "--layout-"
+    ],
+    "blocks": [
+      ":root",
+      "@media(prefers-color-scheme:dark) :root:not([data-theme=light])",
+      ":root[data-theme=dark]"
+    ]
+  }
+}

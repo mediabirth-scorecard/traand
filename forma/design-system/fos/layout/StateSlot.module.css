@@ -1,0 +1,292 @@
+/* 5つの状態の差し込み口。骨組みは surface-sunk の面で、動かさない・光らせない。300ms（delay-indicator）たってから見せる */
+.slot {
+  position: relative;
+  min-width: 0;
+}
+
+/* 空と誤りと読み込みは、骨組みと同じ高さを取る（区画の高さを変えない） */
+.loading,
+.fill {
+  min-height: var(--fos-slot-min-compact);
+}
+@media (min-width: 1024px) {
+  .loading,
+  .fill {
+    min-height: var(--fos-slot-min-wide);
+  }
+}
+.fill {
+  display: flex;
+  flex-direction: column;
+}
+.fill > :not(h1) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.fill > :not(h1) > * {
+  flex: 1;
+}
+
+.loading > * {
+  opacity: 0;
+  animation-name: fos-skeleton-in;
+  animation-duration: 1ms;
+  animation-timing-function: linear;
+  animation-delay: var(--delay-indicator);
+  animation-fill-mode: forwards;
+}
+@keyframes fos-skeleton-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* 中身・空・誤りへの入れ替えは、その区画の中だけを dur-move で（周りの高さは変えない） */
+.in {
+  animation-name: fos-slot-in;
+  animation-duration: var(--dur-move);
+  animation-timing-function: var(--ease-instrument);
+  animation-fill-mode: both;
+}
+@keyframes fos-slot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.bone {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+}
+.boneShort {
+  width: calc(var(--space-16) + var(--space-8));
+  height: var(--space-3);
+}
+.boneLong {
+  flex: 1;
+  max-width: calc(var(--layout-nav) + var(--space-16));
+  height: var(--space-3);
+}
+.boneLabel {
+  width: calc(var(--space-16) + var(--space-8));
+  height: var(--space-3);
+}
+.boneBox {
+  width: 100%;
+  height: var(--layout-hit);
+}
+
+.rows {
+  display: block;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--space-16);
+  border-bottom: 1px solid var(--line);
+}
+.wideOnly {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .row {
+    height: var(--space-12);
+  }
+  .wideOnly {
+    display: block;
+  }
+}
+
+.facts {
+  display: block;
+}
+.fact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--space-16);
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 1024px) {
+  .fact {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-6);
+    height: var(--space-12);
+  }
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-6);
+}
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(var(--fos-cols-compact), minmax(0, 1fr));
+  gap: var(--space-2);
+}
+@media (min-width: 1024px) {
+  .choices {
+    grid-template-columns: repeat(var(--fos-cols-wide), minmax(0, 1fr));
+  }
+}
+.boneChoice {
+  height: calc(var(--space-16) - var(--space-2));
+}
+
+.tiles {
+  display: contents;
+}
+.boneTile {
+  height: var(--fos-tile-h, calc(var(--space-16) + var(--space-12) + var(--space-2)));
+  border-radius: var(--fos-tile-radius, var(--radius-sm));
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.boneOnEarth {
+  background: var(--on-earth);
+  opacity: 0.12;
+}
+.boneHead {
+  width: min(100%, calc(var(--layout-nav) + var(--space-16) * 2));
+  height: var(--space-8);
+}
+.boneSub {
+  width: min(100%, calc(var(--layout-nav) + var(--space-8)));
+  height: var(--space-8);
+}
+
+/* 空：行き先の次の一手は EmptyState の箱の中の下に重ねる */
+.empty {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.empty > :first-child {
+  flex: 1;
+  /* 次の一手（emptyAction）の左の線と、0・Lamp・名前の左の線をそろえる（EmptyState は狭い幅で内側を space-6 にするので、型の中では space-8 に固定） */
+  padding-inline: var(--space-8);
+  padding-top: var(--space-8);
+}
+.emptyAction {
+  position: absolute;
+  /* EmptyState の枠の線（1px＝space-1 の4分の1）の内側から数える */
+  left: calc(var(--space-8) + var(--space-1) / 4);
+  bottom: var(--space-8);
+}
+.empty:has(.emptyAction) > :first-child {
+  padding-bottom: calc(var(--space-8) + var(--layout-hit) + var(--space-4));
+}
+
+/* 一部：頭の Notice 1行（いっぱいのときは空の入れ物） */
+.noticeSlot:empty {
+  display: none;
+}
+.notice {
+  margin-bottom: var(--space-4);
+}
+.noticeBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* いっぱい：上限で切ったときの1行 */
+.overflow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-3) 0 0;
+  color: var(--ink-muted);
+}
+
+/* 誤り：区画の中に残す */
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-4) 0;
+}
+.errorQuiet {
+  padding: 0;
+}
+.errorText {
+  flex: 1 1 calc(var(--layout-nav) - var(--space-8));
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+}
+.dash {
+  flex-basis: 100%;
+}
+.code {
+  color: var(--ink-muted);
+}
+/* 番号は選びやすく（全部を1回で選ぶ）、墨で読む */
+.codeValue {
+  color: var(--ink);
+  user-select: all;
+}
+/* 画面全体の誤りの2行目（どうすればよいか）と、操作の並び（「もう一度」と弱い操作1つ）。どちらも1行を取る */
+.errorDetail {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink-muted);
+}
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex-basis: 100%;
+}
+.page .errorActions {
+  margin-top: var(--space-2);
+}
+
+/* 画面全体（404・403・500）：題も出せないときだけ */
+.pageRoot {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--layout-form);
+  padding: var(--space-8) var(--space-4);
+}
+.page {
+  min-height: auto;
+}
+@media (min-width: 1024px) {
+  .pageRoot {
+    padding: var(--space-16) var(--space-8);
+  }
+}
+
+/* 動きを減らす設定では、骨組みはすぐに出し（今の部品の Skeleton と同じ）、入れ替えも動かさない */
+@media (prefers-reduced-motion: reduce) {
+  .loading > * {
+    animation: none;
+    opacity: 1;
+  }
+  .in {
+    animation: none;
+  }
+}

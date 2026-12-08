@@ -1,0 +1,260 @@
+/* 区画の部品（Section・Tile・TileGrid・名前と値の並び・要約）。業務と顔の違いは、型の根が置く変数（--fos-tile-*・--fos-grid-*）で替わる。
+   既定（変数が無いとき）は業務の値：タイルの内側 space-4・間 space-4・角 radius-sm・高さ 120・列 wide 4／compact 2 */
+
+.muted {
+  color: var(--ink-muted);
+}
+
+/* ---------- Section ---------- */
+.section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--layout-hit);
+  min-width: 0;
+}
+.sectionTitle {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+.sectionEn {
+  margin-bottom: var(--space-1);
+}
+/* 英字の小見出しは顔だけ */
+:global(.fos-kind-work) .sectionEn {
+  display: none;
+}
+.sectionAction {
+  margin-left: auto;
+}
+.sectionBody {
+  min-width: 0;
+}
+.boxed > .sectionBody {
+  padding: var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- TileGrid（8px の方眼） ---------- */
+.gridSlot {
+  min-width: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--fos-grid-compact, var(--fos-kind-grid-compact, 2)), minmax(0, 1fr));
+  gap: var(--fos-tile-gap, var(--space-4));
+  align-items: stretch;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(var(--fos-grid-wide, 4), minmax(0, 1fr));
+  }
+}
+
+/* ---------- Tile ---------- */
+.tile {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--fos-tile-h, calc(var(--space-16) + var(--space-12) + var(--space-2)));
+  padding: var(--fos-tile-pad, var(--space-4));
+  border: 0;
+  border-radius: var(--fos-tile-radius, var(--radius-sm));
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.grid > [data-fos-full] {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1024px) {
+  .tile {
+    grid-column: span var(--fos-span, 1);
+  }
+  .grid > [data-fos-full] {
+    grid-column: span var(--fos-span, 1);
+  }
+}
+/* 業務のタイルは surface に固定（土の地・差し色は顔だけ） */
+:global(.fos-kind-work) .toned {
+  background: var(--surface);
+  color: var(--ink);
+  --fos-muted: var(--ink-muted);
+}
+.tilePress {
+  min-height: max(var(--layout-hit), var(--fos-tile-h, calc(var(--space-16) + var(--space-12) + var(--space-2))));
+  cursor: pointer;
+  transition: background-color var(--dur-fast) linear;
+}
+.tilePress:hover {
+  background: var(--surface-sunk);
+}
+.tilePress:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+.tileSelected {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.tileHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.tileIndex {
+  color: var(--fos-muted, var(--ink-muted));
+}
+.errorTile {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: var(--fos-tile-h, calc(var(--space-16) + var(--space-12) + var(--space-2)));
+  padding: var(--fos-tile-pad, var(--space-4));
+  border-radius: var(--fos-tile-radius, var(--radius-sm));
+  background: var(--surface);
+  color: var(--ink);
+}
+.emptyTile {
+  grid-column: 1 / -1;
+  min-height: var(--fos-tile-h, calc(var(--space-16) + var(--space-12) + var(--space-2)));
+  padding: var(--fos-tile-pad, var(--space-4));
+  border: 0;
+  border-radius: var(--fos-tile-radius, var(--radius-sm));
+}
+
+/* ---------- 要約 ---------- */
+.summary {
+  min-width: 0;
+}
+/* 要約の数字（第19版）：num-md の Plex の等幅数字。大きな数字は顔の画面だけ */
+.statGroup {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: auto;
+}
+.stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin-top: auto;
+}
+.statNum {
+  font-family: var(--type-num-md-font-family);
+  font-size: var(--type-num-md-font-size);
+  line-height: var(--type-num-md-line-height);
+  font-weight: var(--type-num-md-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+.statUnit {
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+/* 上限に対する量の細い棒（溝は surface-sunk、量は ink。上限の 8 割で caution-ink、上限で stop-ink） */
+.bar {
+  display: block;
+  height: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+}
+.barFill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(var(--fos-ratio, 0));
+  transform-origin: left center;
+}
+.bar[data-fos-tone="caution"] .barFill {
+  background: var(--caution-ink);
+}
+.bar[data-fos-tone="stop"] .barFill {
+  background: var(--stop-ink);
+}
+.lampValue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+/* ---------- 名前と値 ---------- */
+.facts {
+  margin: 0;
+  min-width: 0;
+}
+.factRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 1024px) {
+  .factRow {
+    grid-template-columns: calc(var(--space-16) * 2 + var(--space-8)) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: center;
+  }
+  .factsStacked .factRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+.factLabel {
+  color: var(--fos-muted, var(--ink-muted));
+}
+.factValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  margin: 0;
+}
+.factText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.factMono {
+  font-family: var(--type-num-sm-font-family);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-line-height);
+  font-variant-numeric: tabular-nums;
+}
+.factEdit {
+  margin-left: auto;
+}
+.factGroup {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.factGroupTitle {
+  margin: 0;
+}
+/* 業務の要約の計器は数字のタイルと同じ高さに収める（160） */
+
+@media (prefers-reduced-motion: reduce) {
+  .tilePress {
+    transition: none;
+  }
+}

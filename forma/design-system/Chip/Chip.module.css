@@ -1,0 +1,29 @@
+/* 小さな札（FORMA 4.0、棚66）。丸い札の並びにしない：面も枠も付けず、言葉だけを置く。値はすべてトークンから取る */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  font-family: var(--type-small-font-family);
+  font-size: var(--type-small-font-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--type-small-font-weight);
+  white-space: nowrap;
+}
+
+.neutral {
+  color: var(--ink);
+}
+
+.brand {
+  color: var(--ink);
+  font-weight: var(--type-label-font-weight);
+}
+
+/* 記号（MADO-AC-003 など）：等幅の灰色。枠は付けない */
+.id {
+  color: var(--gray-2);
+  font-family: var(--type-id-font-family);
+  font-size: var(--type-id-font-size);
+  font-weight: var(--type-id-font-weight);
+}

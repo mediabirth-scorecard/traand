@@ -1,0 +1,40 @@
+/* 骨組み（FORMA 4.0、棚66）。面の色は線の色だけ。値はすべてトークンから取る。300ms たってから出す */
+.group {
+  display: grid;
+  gap: var(--space-4);
+  opacity: 0;
+  animation: skeleton-in 1ms linear 300ms forwards;
+}
+
+@keyframes skeleton-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group {
+    opacity: 1;
+  }
+}
+
+.block {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--line);
+}
+
+.line {
+  height: var(--space-4);
+  border-radius: var(--radius-sm);
+}
+
+.title {
+  width: calc(var(--space-8) * 8);
+  max-width: 100%;
+  height: var(--space-8);
+}
+
+.card {
+  height: calc(var(--space-8) * 4);
+}

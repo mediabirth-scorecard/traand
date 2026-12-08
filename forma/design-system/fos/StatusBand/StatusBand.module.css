@@ -1,0 +1,134 @@
+/* StatusBand（DS v18 bundle.css「StatusBand」）。上の角だけ radius-lg、最後の帯は四隅。重なりは space-6。面の上の文字は面の on-…。 */
+
+.bands {
+  display: flex;
+  flex-direction: column;
+}
+
+.band {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-8) var(--space-12);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.band + .band {
+  margin-top: calc(-1 * var(--space-6));
+}
+
+.band:last-child {
+  padding-bottom: var(--space-6);
+  border-radius: var(--radius-lg);
+}
+
+.sunk {
+  background: var(--surface-sunk);
+}
+
+.ink {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.stop {
+  background: var(--stop);
+  color: var(--on-stop);
+}
+
+.caution {
+  background: var(--caution);
+  color: var(--on-caution);
+}
+
+.done {
+  background: var(--done);
+  color: var(--on-done);
+}
+
+.ai {
+  background: var(--ai);
+  color: var(--on-ai);
+}
+
+.olive {
+  background: var(--face-olive);
+  color: var(--on-face-deep);
+}
+
+.brick {
+  background: var(--face-brick);
+  color: var(--on-face-deep);
+}
+
+.sage {
+  background: var(--face-sage);
+  color: var(--on-face);
+}
+
+.mist {
+  background: var(--face-mist);
+  color: var(--on-face);
+}
+
+.apricot {
+  background: var(--face-apricot);
+  color: var(--on-face);
+}
+
+.pink {
+  background: var(--face-pink);
+  color: var(--on-face);
+}
+
+.en {
+  font-family: var(--type-display-lg-font-family);
+  font-size: var(--type-display-lg-font-size);
+  line-height: var(--type-display-lg-line-height);
+  font-weight: var(--type-display-lg-font-weight);
+  letter-spacing: var(--type-display-lg-letter-spacing);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin-top: var(--space-1);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+  font-weight: 500;
+}
+
+.value {
+  font-family: var(--type-num-lg-font-family);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-num-lg-font-size);
+  line-height: var(--type-num-lg-line-height);
+  font-weight: var(--type-num-lg-font-weight);
+  letter-spacing: var(--type-num-lg-letter-spacing);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.unit {
+  margin-left: var(--space-1);
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* 390：内側を詰める */
+@media (max-width: 480px) {
+  .band {
+    padding: var(--space-4) var(--space-6) var(--space-12);
+  }
+
+  .band:last-child {
+    padding-bottom: var(--space-4);
+  }
+}

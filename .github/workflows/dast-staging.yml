@@ -1,0 +1,114 @@
+# forma-dast-staging: 2
+# 検証の住所への自動の外部の診断（FORMA のひな形。OWASP ZAP。ADR 0031・カード NEW-PENTEST-AUTO）。FORMA が main の先頭の版のジョブ dast-baseline・dast-full の結果を
+# 関所5 の自動の検査 l5-g2 の証跡にする（今の形：移る前の言い方。新しい形では作る段の自動の検査）。
+#   dast-baseline：受け身の診断（たどって返ってきた物を調べるだけ。攻撃はしない）。検証に公開するたびに FORMA が動かす。上限 10 分
+#   dast-full：攻撃する診断（能動の診断）。1つの版につき、ライン5 で関所5 の l5-g2 を確かめるときに FORMA が1回だけ動かす。上限 40 分
+# 動かすのは FORMA だけ（枝 staging での workflow_dispatch。lib/provisioning/staging-dast.ts が、検証に公開した版の Vercel の公開が作り終えたあとに動かす）。
+# Vercel の公開の知らせ（deployment_status）では動かさない：Vercel が GitHub に作る deployment の ref は枝の名前ではなく版（sha）になるので、枝 staging の判定で動かない。
+# 結果はその版（= main の先頭の版）に付く。同じ版では baseline と full を同時に走らせない（concurrency）。
+# 診断の対象は FORMA が Environment に置いた検証の住所（E2E_BASE_URL）の1つのホストだけ。台本（.github/dast/run.mjs）が、https・*.vercel.app・枝 staging の preview の形でなく、
+# FORMA が同じ Environment に置いた検証の住所のホストの写し（DAST_EXPECTED_HOST）とも違えば、ZAP を始めずに落とし、範囲の外への要求は除外する。本番・独自の住所・ほかの枝では動かさない。
+# GitHub の機械（ubuntu-24.04）で動かす（FORMA の鍵のある自前の箱では動かさない）。含まれる分を使い切ると始まらず、FORMA の読みでは未確認のまま残る（有料の分は開けない）。
+# プロダクトのコードは一切動かさない：checkout して読むのは台本と札のファイルだけ（依存の導入もしない）。ZAP は digest で固定したイメージの中で -silent で動き、検証の住所へ HTTP を送るだけ。
+# 権限は contents: read だけ。checkout の鍵は残さない。渡す秘密は Vercel の守りを越える自動の鍵（E2E_VERCEL_BYPASS）だけで、ZAP の要求のヘッダーに、検証の住所への要求にだけ入る。
+# 結果は、規則の番号・名前・危険度・件数・道だけの要約（summary.json）を GitHub の組み立てた物に1日だけ置く（調べるとき用。FORMA の DB には入れない）。ZAP の生の報告（応答・証拠の文・ヘッダーを含み、個人情報や鍵が混ざりうる）は置かない。
+name: dast-staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "baseline（受け身。公開のたび）か full（攻撃する診断。版ごとに1回）"
+        required: true
+        default: baseline
+        type: choice
+        options:
+          - baseline
+          - full
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dast-staging-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  # zaproxy/zap-stable 2.17.0（2026-10-26 の版。公開から2週間以上たった物だけを使う）を digest で固定。3か月に1回は見直す
+  ZAP_IMAGE: zaproxy/zap-stable@sha256:030d3df57735dacbb83464854758e674dd9ad01d79d12a129a8e58b1fd384238
+
+jobs:
+  dast-baseline:
+    name: dast-baseline
+    if: ${{ github.ref == 'refs/heads/staging' && inputs.mode == 'baseline' }}
+    runs-on: ubuntu-24.04
+    environment: staging-e2e
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: ZAP を動かし、受け身の診断をかける
+        env:
+          DAST_BASE_URL: ${{ vars.E2E_BASE_URL }}
+          DAST_EXPECTED_HOST: ${{ vars.DAST_EXPECTED_HOST }}
+          DAST_BYPASS: ${{ secrets.E2E_VERCEL_BYPASS }}
+          DAST_FP_FILES: .github/dast/false-positives.json,.github/dast/product-false-positives.json
+          DAST_OUT: ${{ runner.temp }}/dast-out
+        run: |
+          # 住所の形・記録の写しと違えば ZAP を始めずに落とす（台本と同じ決まりを先に確かめる）
+          node .github/dast/run.mjs check
+          key="$(openssl rand -hex 24)"
+          echo "::add-mask::$key"
+          docker run -d --name zap -p 127.0.0.1:8080:8080 "$ZAP_IMAGE" zap.sh -daemon -silent -host 0.0.0.0 -port 8080 \
+            -config "api.key=$key" -config "api.addrs.addr.name=.*" -config api.addrs.addr.regex=true -config api.addrs.addr.enabled=true
+          DAST_ZAP_KEY="$key" node .github/dast/run.mjs baseline
+      - name: 診断の要約を1日だけ置く
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: dast-baseline-report
+          path: ${{ runner.temp }}/dast-out
+          retention-days: 1
+          if-no-files-found: ignore
+
+  dast-full:
+    name: dast-full
+    if: ${{ github.ref == 'refs/heads/staging' && inputs.mode == 'full' }}
+    runs-on: ubuntu-24.04
+    environment: staging-e2e
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: ZAP を動かし、攻撃する診断をかける
+        env:
+          DAST_BASE_URL: ${{ vars.E2E_BASE_URL }}
+          DAST_EXPECTED_HOST: ${{ vars.DAST_EXPECTED_HOST }}
+          DAST_BYPASS: ${{ secrets.E2E_VERCEL_BYPASS }}
+          DAST_FP_FILES: .github/dast/false-positives.json,.github/dast/product-false-positives.json
+          DAST_OUT: ${{ runner.temp }}/dast-out
+        run: |
+          node .github/dast/run.mjs check
+          key="$(openssl rand -hex 24)"
+          echo "::add-mask::$key"
+          docker run -d --name zap -p 127.0.0.1:8080:8080 "$ZAP_IMAGE" zap.sh -daemon -silent -host 0.0.0.0 -port 8080 \
+            -config "api.key=$key" -config "api.addrs.addr.name=.*" -config api.addrs.addr.regex=true -config api.addrs.addr.enabled=true
+          DAST_ZAP_KEY="$key" node .github/dast/run.mjs full
+      - name: 診断の要約を1日だけ置く
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: dast-full-report
+          path: ${{ runner.temp }}/dast-out
+          retention-days: 1
+          if-no-files-found: ignore

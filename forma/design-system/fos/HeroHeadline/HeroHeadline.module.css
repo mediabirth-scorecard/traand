@@ -1,0 +1,78 @@
+/* HeroHeadline（DS v18 bundle.css「HeroHeadline」）。日本語は IBM Plex Sans JP 700、行間 1.4 以上、字間は詰めない（palt を掛けない）。
+   2行目は同じ大きさ・同じ太さで、色だけ --fos-muted（面のくすんだ色）。 */
+
+.head {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: inherit;
+  font-family: var(--type-hero-head-font-family);
+  font-weight: 700;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+.lg {
+  font-size: var(--type-hero-head-font-size);
+  line-height: var(--type-hero-head-line-height);
+}
+
+.md {
+  font-size: var(--type-title-font-size);
+  line-height: var(--type-title-line-height);
+}
+
+.sm {
+  font-size: var(--type-heading-font-size);
+  line-height: var(--type-heading-line-height);
+}
+
+/* 英字だけの見出し：Archivo 800。lg は hero-head-en 48。md・sm は英字の段が無いので、日本語と同じ大きさ（第19版で英字の md 32・sm 22 を足すか決める） */
+.en {
+  font-family: var(--type-hero-head-en-font-family);
+  font-weight: var(--type-hero-head-en-font-weight);
+  letter-spacing: var(--type-hero-head-en-letter-spacing);
+}
+
+.en.lg {
+  font-size: var(--type-hero-head-en-font-size);
+  line-height: var(--type-hero-head-en-line-height);
+}
+
+.en.md,
+.en.sm {
+  line-height: 1.05;
+}
+
+.sub {
+  color: var(--fos-muted, var(--ink-muted));
+}
+
+/* 深い地の上の小さい見出しは、くすませない（3.4:1 は 24px 以上の太字だけ） */
+.sm .sub {
+  color: var(--fos-muted-sm, var(--fos-muted, var(--ink-muted)));
+}
+
+.kicker {
+  margin-bottom: var(--space-2);
+  font-family: var(--type-display-sm-font-family);
+  font-size: var(--type-display-sm-font-size);
+  line-height: var(--type-display-sm-line-height);
+  font-weight: var(--type-display-sm-font-weight);
+  letter-spacing: var(--type-display-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+/* 390：lg は title の大きさまで下げる（1行目が3行を超えないように） */
+@media (max-width: 480px) {
+  .lg {
+    font-size: var(--type-title-font-size);
+    line-height: var(--type-title-line-height);
+  }
+
+  .en.lg {
+    font-size: var(--type-display-lg-font-size);
+    line-height: var(--type-display-lg-line-height);
+  }
+}

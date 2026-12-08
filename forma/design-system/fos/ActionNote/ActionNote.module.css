@@ -1,0 +1,46 @@
+/* ActionNote（FOS の見た目）。body-sm・ink-muted の1文。面・枠・色の文字は使わない。 */
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--fos-muted, var(--ink-muted));
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+.text {
+  min-width: 0;
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
+/* 1行で切る形：押せる行（押すと全文）。見た目は文のまま */
+.clamp {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--type-body-sm-font-family);
+  text-align: left;
+  cursor: pointer;
+}
+
+.clamp .text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.open .text {
+  overflow: visible;
+  white-space: normal;
+}
+
+.clamp:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}

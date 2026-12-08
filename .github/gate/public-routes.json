@@ -1,0 +1,17 @@
+{
+  "note": "ログインしていない人が開いてよい住所（関所の自動の検査 login が数えない物）。足すときは管理者の確認（CODEOWNERS の /.github/）。\"/x/*\" は /x/ の下、\"/x*\" は /x で始まる物、ほかはちょうど同じ住所",
+  "pages": ["/login", "/auth/*", "/legal/*", "/_not-found", "/_global-error"],
+  "routes": [
+    "/api/health",
+    "/api/client-errors",
+    "/auth/*",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/manifest.webmanifest",
+    "/favicon.ico",
+    "/icon*",
+    "/apple-icon*",
+    "/opengraph-image*",
+    "/twitter-image*"
+  ]
+}

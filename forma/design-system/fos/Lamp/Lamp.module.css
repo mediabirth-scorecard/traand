@@ -1,0 +1,120 @@
+/* Lamp（第19版）。5×5 の点のマス目。点は lamp-well の台の上だけで光る。
+   台の大きさ：xs 16px・sm 24px・md 38px・lg 74px（線 1px＋内側 --p＋点 --d×5＋間 --g×4）。
+   点の色は lamp-* のトークン（第19版で作業中を lamp-ai の明るい黄に、済みを lamp-done の明るい青に、止まりを lamp-stop にした。
+   色の差は decisions.md「FOS 第19版」の表：注意と作業中 ΔE 37・2型 26、済みと待ち ΔE 31・2型 32）。 */
+
+.lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.well {
+  --d: 4px;
+  --g: 2px;
+  --p: 4px;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: repeat(5, var(--d));
+  grid-auto-rows: var(--d);
+  gap: var(--g);
+  padding: var(--p);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--lamp-well);
+}
+
+/* 表の行の中（16px）。点は 2px、間は 1px、内側なし */
+.xs .well {
+  --d: 2px;
+  --g: 1px;
+  --p: 0px;
+  border-radius: 2px;
+}
+
+/* 表の状態の列（24px） */
+.sm .well {
+  --d: 3px;
+  --g: 1px;
+  --p: 1.5px;
+}
+
+.lg .well {
+  --d: 8px;
+  --g: 4px;
+  --p: 8px;
+  border-radius: 8px;
+}
+
+.dot {
+  width: var(--d);
+  height: var(--d);
+  border-radius: var(--radius-full);
+  background: var(--lamp-off);
+}
+
+.stop .on {
+  background: var(--lamp-stop);
+}
+
+.caution .on {
+  background: var(--caution);
+}
+
+.done .on {
+  background: var(--lamp-done);
+}
+
+.idle .on {
+  background: var(--lamp-idle);
+}
+
+.ai .on {
+  background: var(--lamp-ai);
+}
+
+/* 作業中：真ん中の段を点が左から右へ流れる（回らない）。間合いの遅れは部品が style で渡す。
+   animation は長い書き方で書く（短い書き方の中に var を入れると CSS Modules が名前を置き換えず動かない。maker-common 2026-10-26） */
+.ai .flow {
+  animation-name: flow;
+  animation-duration: var(--dur-matrix);
+  animation-timing-function: steps(1, end);
+  animation-iteration-count: infinite;
+}
+
+@keyframes flow {
+  0% {
+    background: var(--lamp-ai);
+  }
+
+  40% {
+    background: var(--lamp-off);
+  }
+
+  100% {
+    background: var(--lamp-off);
+  }
+}
+
+.label {
+  color: var(--fos-fg, var(--ink));
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+/* Windows のハイコントラスト（forced-colors）：Lamp の点は台の上の色で形を作るので、色を置き換えさせない（言葉と aria でも状態は伝わる） */
+@media (forced-colors: active) {
+  .well {
+    forced-color-adjust: none;
+  }
+}
+
+/* 動きを止めたときは「…」の3点（.on）で光る */
+@media (prefers-reduced-motion: reduce) {
+  .ai .flow {
+    animation-name: none;
+  }
+}

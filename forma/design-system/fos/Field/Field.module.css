@@ -1,0 +1,139 @@
+/* Field（DS v18 bundle.css「Field」）。名前は label の段（12px・ink）、欄は高さ 44px・surface・line-strong の枠・radius-sm。
+   焦点で枠が ink になり focus-ring。誤りは枠を stop-ink の 2px（内側の輪で太らせ、位置はずらさない）にして、下に Lamp と文。 */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.label {
+  color: var(--ink);
+  font-family: var(--type-label-font-family);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.box {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color var(--dur-fast) linear;
+}
+
+.box:focus-within {
+  border-color: var(--ink);
+  box-shadow: var(--focus-ring);
+}
+
+.multiline {
+  align-items: stretch;
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+}
+
+.control {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+/* 1行の欄と選ぶ欄は、枠いっぱい（44px）を押せる所にする（枠の線の上まで広げる。線は欄の後ろに見えたまま）。数行の欄は除く */
+.box:not(.multiline) > .control {
+  align-self: stretch;
+  height: auto;
+  /* 枠の線の太さ（1px）だけ外へ。space-1（4px）の4分の1 */
+  margin-block: calc(var(--space-1) / -4);
+}
+
+.control::placeholder {
+  color: var(--ink-muted);
+}
+
+.num {
+  font-family: var(--type-num-sm-font-family);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.select {
+  height: 100%;
+  padding-right: var(--space-6);
+  appearance: none;
+  cursor: pointer;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  width: 16px;
+  height: 16px;
+  color: var(--ink-muted);
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.textarea {
+  resize: vertical;
+  line-height: var(--type-body-line-height);
+}
+
+.suffix {
+  margin-left: var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--type-body-sm-font-size);
+}
+
+.error .box {
+  border-color: var(--stop-ink);
+  box-shadow: inset 0 0 0 1px var(--stop-ink);
+}
+
+.error .box:focus-within {
+  border-color: var(--stop-ink);
+  box-shadow: inset 0 0 0 1px var(--stop-ink), var(--focus-ring);
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--stop-ink);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+.disabled .box {
+  border-color: var(--line);
+  background: var(--surface-sunk);
+}
+
+.disabled .control {
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    transition: none;
+  }
+}

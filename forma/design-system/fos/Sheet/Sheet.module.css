@@ -1,0 +1,177 @@
+/* Sheet（第19版に足す案）。surface の面、上の角だけ radius-lg、shadow-float。下から dur-settle・ease-settle で上がる（行き過ぎない）。
+   幅の広い画面でも下から出す（中央の窓にしない）。幅は 640px まで。 */
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* 外の暗い所：lamp-well（light・dark とも暗い墨）の 40%。dark でも明るい膜にならない（第19版で scrim のトークンを足すか決める）。押すと閉じる */
+.scrim {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--lamp-well);
+  opacity: 0.4;
+  cursor: default;
+  animation-name: fade-in;
+  animation-duration: var(--dur-move);
+  animation-timing-function: var(--ease-instrument);
+  animation-fill-mode: backwards;
+}
+
+.sheet {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: min(85vh, 720px);
+  max-height: min(85dvh, 720px);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  animation-name: rise;
+  animation-duration: var(--dur-settle);
+  animation-timing-function: var(--ease-settle);
+  animation-fill-mode: backwards;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-6) var(--space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--type-heading-font-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: var(--type-heading-font-weight);
+}
+
+/* 開いたときに焦点が入る題。キーボードで開いたときは焦点の輪を出す */
+.title:focus-visible {
+  outline: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.close:hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+.close:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-6) var(--space-6);
+}
+
+/* 下の帯は iPhone のホームの線の分だけ上げる（safe-area-inset-bottom） */
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 480px) {
+  .head {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+
+  .body {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  .footer {
+    padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer > * {
+    flex: 1;
+  }
+}
+
+/* 横から開く詳細（第19版）。幅の広い画面では右端に縦長の面（左の角だけ丸い）。狭い画面は下から出る（上と同じ） */
+@media (min-width: 768px) {
+  .side {
+    justify-content: flex-end;
+    align-items: stretch;
+  }
+
+  .side .sheet {
+    max-width: var(--layout-panel);
+    max-height: none;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    animation-name: slide;
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .sheet,
+  .side .sheet {
+    animation-name: none;
+  }
+}

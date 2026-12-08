@@ -1,0 +1,156 @@
+/* Gauge（DS v18 bundle.css「Gauge」）。目盛りは 2% ごとに line-strong、10% ごとに ink。溝は surface-sunk、弧とつまみは ink。
+   warnAt を超えると caution-ink、上限で stop-ink。文の注意書きは足さない。 */
+
+.gauge {
+  position: relative;
+  display: inline-block;
+  width: 240px;
+  max-width: 100%;
+  color: var(--ink);
+}
+
+.gauge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.track {
+  fill: none;
+  stroke: var(--surface-sunk);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.fill {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dashoffset: var(--off);
+  transition: stroke-dashoffset var(--dur-base) var(--ease-instrument);
+  animation-name: fill-in;
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-instrument);
+  animation-fill-mode: backwards;
+}
+
+.caution .fill {
+  stroke: var(--caution-ink);
+}
+
+.stop .fill {
+  stroke: var(--stop-ink);
+}
+
+.tick {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.major {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* つまみ：弧の始まりに置き、中心のまわりに値の角度まで送る（行き過ぎない） */
+.arm {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  transform: rotate(var(--deg));
+  transition: transform var(--dur-base) var(--ease-instrument);
+  animation-name: arm-in;
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-instrument);
+  animation-fill-mode: backwards;
+}
+
+.knob {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+@keyframes fill-in {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+}
+
+@keyframes arm-in {
+  from {
+    transform: rotate(0deg);
+  }
+}
+
+.center {
+  position: absolute;
+  top: 34%;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.en {
+  font-family: var(--type-display-sm-font-family);
+  font-size: var(--type-display-sm-font-size);
+  line-height: var(--type-display-sm-line-height);
+  font-weight: var(--type-display-sm-font-weight);
+  letter-spacing: var(--type-display-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+.value {
+  font-family: var(--type-num-lg-font-family);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-num-lg-font-size);
+  line-height: var(--type-num-lg-line-height);
+  font-weight: var(--type-num-lg-font-weight);
+  letter-spacing: var(--type-num-lg-letter-spacing);
+}
+
+.unit {
+  margin-left: var(--space-1);
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.of {
+  color: var(--ink-muted);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.num {
+  font-family: var(--type-num-sm-font-family);
+  font-variant-numeric: tabular-nums;
+}
+
+.pct {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  color: var(--ink-muted);
+  font-family: var(--type-num-sm-font-family);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-num-sm-font-size);
+  line-height: var(--type-label-line-height);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .arm {
+    transition: none;
+    animation-name: none;
+  }
+}

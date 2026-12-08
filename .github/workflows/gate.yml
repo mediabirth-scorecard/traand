@@ -1,0 +1,411 @@
+# forma-gate: 1
+# 関所の自動の検査（FORMA のひな形）。FORMA は関所に出したときの main の先頭の版の、このワークフローのジョブの name と結果を読み、
+# 成果物に結びつかない自動の検査（関所2・4・5）の証跡にする（FORMA の #1223。どの検査がどのジョブを要るかは FORMA の lib/domain/gate-auto-evidence.ts）。
+#   walls（l2-g2 ではなく l2-g3・walls・l4-g2）：空の DB にマイグレーションを当て、壁の目録（RLS・anon と public に何も渡さない・ログインした人は読むだけ・覗き窓）と、
+#                プロダクトの壁の試験（tests/ の名前に wall か rls。1件以上が要る）を確かめる。
+#                確かめているのはここまで：壁の試験は main への取り込みのときだけ、DB の持ち主の役（postgres。RLS を受けない役）のつなぎ先を渡して流す。
+#                試験がログインした人の役に切り替えて「別の利用者の行が見えない」ことまで当てているかは、この検査は見ない（合格はその証拠ではない）
+#                forma-gate-db-set: 1
+#                本物の DB で確かめるほかの試験（tests/ の下で hasWallDb を使うファイル。業務ルールの DB の試験など。組の名前は db）も gate-db で走らせ、
+#                飛ばしが1件でもあれば walls を落とす（PR の検査には DB が無いので describe.skipIf(!hasWallDb) で飛ぶ。どこでも走らないまま残さない。FORMA のカード SKIPIF-WALLDB-EVIDENCE）
+#   idor・permissions（l4-g2・permissions）：プロダクトの別の利用者の ID の試験（idor）・権限表の試験（permission）が全て通り、飛ばした物が無い
+#   login（login・l4-g2 の一部）：組み立てた本番の形を動かし、ログインしていない人で全ての画面と窓口を叩く（画面は /login へ、窓口は 4xx）
+#   test-routes：試験用の住所（test・e2e・debug・seed など）が本番の組み立てに無く、答えない
+#   client-secrets：サーバーだけが読む設定に見張りの値を入れて組み立て、画面に届く物（.next/static・public・返事）に見張りの値と鍵の形が無い
+#   gitleaks・audit・semgrep・security-todo（l5-g2・l4-g2）：履歴の秘密・依存の弱点（高以上）・静的解析・SECURITY-TODO 0件
+# 組の試験のファイルが無いジョブ（idor・permissions）は飛ばす（飛ばされた要るジョブは、FORMA が機械の不合格にする）。
+# walls は飛ばさない：壁の目録をいつも確かめ、壁の試験が1件も無ければ「壁の試験がありません」と落とす（目録だけでは合格にしない。FORMA のカード WALLS-TRUTH-1。
+# 前は注意を出すだけで合格にしていて、壁の試験が0件のプロダクトでも walls の合格が証跡に数えられた）。壁の試験があれば、その合格も要る。
+# e2e-staging（l2-g2・l4-g1、検証の住所での画面の通しテスト）はまだ無い（検証の住所と試しの人の鍵を FORMA が Environment に置く仕組みが無いため。
+#   それまで l2-g2・l4-g1 は未確認のまま人の証拠）。
+# 動くのは main への取り込みのときだけ（PR では動かさない。PR の自動検査は ci.yml）。分の費用は持ち主の Actions の予算から出る。
+# プロダクトのコード（npm ci・試験・組み立て・サーバー）は sudo の無い別の利用者（forma-gate）で動かし、検査の台本と node は、
+# プロダクトのコードが動く前に root の置き場へ写した物を runner で動かす（プロダクトのコードが結果を書き換えられないように。ci.yml の test と同じ考え）
+name: gate
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: gate-plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      walls: ${{ steps.plan.outputs.walls }}
+      idor: ${{ steps.plan.outputs.idor }}
+      permissions: ${{ steps.plan.outputs.permissions }}
+      db: ${{ steps.plan.outputs.db }}
+      canary_names: ${{ steps.plan.outputs.canary_names }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 試験の組と、見張りの値を入れる設定の名前を調べる（プロダクトのコードは動かさない）
+        id: plan
+        run: node .github/gate/checks.mjs plan
+
+  gate-db:
+    name: gate-db
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      catalog: ${{ steps.catalog.outcome }}
+      walls: ${{ steps.sets.outputs.walls }}
+      idor: ${{ steps.sets.outputs.idor }}
+      permissions: ${{ steps.sets.outputs.permissions }}
+      db: ${{ steps.sets.outputs.db }}
+    env:
+      G: /opt/forma-gate
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: 検査の台本と node を root の置き場に置き、プロダクトのコードを動かす利用者を作る
+        run: |
+          sudo install -d -o root -g root -m 755 "$G" "$G/node" "$G/node/bin" "$G/tools"
+          sudo install -o root -g root -m 755 "$(readlink -f "$(command -v node)")" "$G/node/bin/node"
+          for f in .github/gate/checks.mjs scripts/quality/scan.mjs scripts/quality/scan-allow.json; do
+            if git cat-file -e "$GITHUB_SHA:$f" 2>/dev/null; then git cat-file blob "$GITHUB_SHA:$f" | sudo tee "$G/tools/$(basename "$f")" > /dev/null; fi
+          done
+          sudo chmod 644 "$G/tools/"*
+          sudo useradd --system --no-create-home --shell /usr/sbin/nologin forma-gate
+          sudo install -d -o forma-gate -g forma-gate -m 755 /opt/forma-gate-run /opt/forma-gate-run/home /opt/forma-gate-run/out
+          sudo cp -a "$GITHUB_WORKSPACE/." /opt/forma-gate-run/app
+          sudo chown -R forma-gate:forma-gate /opt/forma-gate-run/app
+          if sudo -n -u forma-gate sudo -n true 2>/dev/null; then echo "::error::forma-gate が sudo を使えます"; exit 1; fi
+          for f in "$GITHUB_OUTPUT" "$GITHUB_ENV" "$GITHUB_PATH" "$G" "$G/tools" "$G/node/bin/node"; do
+            if sudo -n -u forma-gate test -w "$f"; then echo "::error::forma-gate が $f を書けます"; exit 1; fi
+          done
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 2.120.0
+      # seed（supabase/seed.sql）は当てない（本番の db push は当てないので、目録が本番とずれないように）
+      - name: 空の DB にマイグレーションを順に当てる
+        env:
+          SUPABASE_DB_SEED_ENABLED: "false"
+        run: supabase db start
+      - name: DB の壁の目録（プロダクトのコードが動く前）
+        id: catalog
+        continue-on-error: true
+        env:
+          PGURL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+          # 目録は pg_catalog だけを見て読む（マイグレーションが search_path を変えて public に同じ名前の物を置いても偽れない）
+          PGOPTIONS: -c search_path=pg_catalog
+        run: |
+          psql "$PGURL" -v ON_ERROR_STOP=1 -tAc "$("$G/node/bin/node" "$G/tools/checks.mjs" catalog-sql)" > "$RUNNER_TEMP/catalog.json"
+          "$G/node/bin/node" "$G/tools/checks.mjs" catalog "$RUNNER_TEMP/catalog.json"
+      - name: 試験の禁じ手が無いこと（scripts/quality/scan.mjs。結果を騙す書き方を断る）
+        if: needs.plan.outputs.walls != '' || needs.plan.outputs.idor != '' || needs.plan.outputs.permissions != '' || needs.plan.outputs.db != ''
+        run: |
+          if [ ! -f "$G/tools/scan.mjs" ]; then echo "::error::scripts/quality/scan.mjs がありません（FORMA のひな形の品質の関所）"; exit 1; fi
+          sudo install -d -o root -g root -m 755 "$G/scan/scripts/quality"
+          sudo cp "$G/tools/scan.mjs" "$G/tools/scan-allow.json" "$G/scan/scripts/quality/"
+          "$G/node/bin/node" "$G/scan/scripts/quality/scan.mjs" "$GITHUB_WORKSPACE"
+      - name: 部品を入れる（forma-gate）
+        if: needs.plan.outputs.walls != '' || needs.plan.outputs.idor != '' || needs.plan.outputs.permissions != '' || needs.plan.outputs.db != ''
+        run: |
+          sudo -n -u forma-gate env -i PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" HOME=/opt/forma-gate-run/home \
+            bash -c 'cd /opt/forma-gate-run/app && npm ci --no-audit --no-fund'
+      # 組ごとに動かし、結果（success か failure）を出す。組のファイルが無い組は出さない（その検査のジョブは飛ぶ）
+      - name: 壁・別の利用者の ID・権限表・本物の DB の試験（forma-gate で動かし、結果は runner の台本が JSON から決める）
+        id: sets
+        if: needs.plan.outputs.walls != '' || needs.plan.outputs.idor != '' || needs.plan.outputs.permissions != '' || needs.plan.outputs.db != ''
+        env:
+          WALLS: ${{ needs.plan.outputs.walls }}
+          IDOR: ${{ needs.plan.outputs.idor }}
+          PERMISSIONS: ${{ needs.plan.outputs.permissions }}
+          DB: ${{ needs.plan.outputs.db }}
+        run: |
+          for SET in walls idor permissions db; do
+            case "$SET" in walls) FILES="$WALLS" ;; idor) FILES="$IDOR" ;; permissions) FILES="$PERMISSIONS" ;; *) FILES="$DB" ;; esac
+            [ -n "$FILES" ] || continue
+            echo "::group::$SET：$FILES"
+            rm -f "/opt/forma-gate-run/out/$SET.json"
+            code=0
+            sudo -n -u forma-gate env -i PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" HOME=/opt/forma-gate-run/home CI=1 FILES="$FILES" SET="$SET" \
+              NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_PUBLISHABLE_KEY=placeholder \
+              DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
+              bash -c 'cd /opt/forma-gate-run/app && npx --no-install vitest run $FILES --reporter=json --outputFile="/opt/forma-gate-run/out/$SET.json"' || code=$?
+            result=success
+            # shellcheck disable=SC2086
+            "$G/node/bin/node" "$G/tools/checks.mjs" test-report "/opt/forma-gate-run/out/$SET.json" --root /opt/forma-gate-run/app $FILES || result=failure
+            if [ "$code" != 0 ]; then echo "::error::$SET の試験が落ちました（終わりの番号 $code）"; result=failure; fi
+            echo "$SET=$result" >> "$GITHUB_OUTPUT"
+            echo "::endgroup::"
+          done
+
+  gate-app:
+    name: gate-app
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      login: ${{ steps.app.outputs.login }}
+      test_routes: ${{ steps.app.outputs.test_routes }}
+      client_secrets: ${{ steps.app.outputs.client_secrets }}
+    env:
+      G: /opt/forma-gate
+      NAMES: ${{ needs.plan.outputs.canary_names }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: 検査の台本と node を root の置き場に置き、プロダクトのコードを動かす利用者を作る
+        run: |
+          sudo install -d -o root -g root -m 755 "$G" "$G/node" "$G/node/bin" "$G/tools"
+          sudo install -o root -g root -m 755 "$(readlink -f "$(command -v node)")" "$G/node/bin/node"
+          for f in .github/gate/checks.mjs .github/gate/public-routes.json; do git cat-file blob "$GITHUB_SHA:$f" | sudo tee "$G/tools/$(basename "$f")" > /dev/null; done
+          # この版の app/ のファイルの一覧（組み立てで書かれる住所の一覧と突き合わせる）
+          git ls-tree -r -z --name-only "$GITHUB_SHA" -- app > "$RUNNER_TEMP/app-files"
+          sudo chmod 644 "$G/tools/"*
+          sudo useradd --system --no-create-home --shell /usr/sbin/nologin forma-gate
+          sudo install -d -o forma-gate -g forma-gate -m 755 /opt/forma-gate-run /opt/forma-gate-run/home
+          sudo cp -a "$GITHUB_WORKSPACE/." /opt/forma-gate-run/app
+          sudo chown -R forma-gate:forma-gate /opt/forma-gate-run/app
+          if sudo -n -u forma-gate sudo -n true 2>/dev/null; then echo "::error::forma-gate が sudo を使えます"; exit 1; fi
+          for f in "$GITHUB_OUTPUT" "$GITHUB_ENV" "$GITHUB_PATH" "$G" "$G/tools" "$G/node/bin/node"; do
+            if sudo -n -u forma-gate test -w "$f"; then echo "::error::forma-gate が $f を書けます"; exit 1; fi
+          done
+          # 見張りの値（秘密ではない。この回だけの物）。サーバーだけが読む設定に入れて組み立て・動かす
+          canary="formacanary$(openssl rand -hex 16)"
+          {
+            echo "canary=$canary"
+            echo "PATH=$(dirname "$(command -v node)"):/usr/bin:/bin"
+            echo "HOME=/opt/forma-gate-run/home"
+            echo "CI=1"
+            echo "NEXT_TELEMETRY_DISABLED=1"
+            echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321"
+            echo "SUPABASE_PUBLISHABLE_KEY=placeholder"
+            for n in $NAMES; do
+              if [ "$n" = DATABASE_URL ]; then echo "DATABASE_URL=postgres://forma:$canary@127.0.0.1:1/none"; else echo "$n=$canary"; fi
+            done
+          } > "$RUNNER_TEMP/gate.env"
+          echo "CANARY=$canary" >> "$GITHUB_ENV"
+          sed 1d "$RUNNER_TEMP/gate.env" | sudo tee /opt/forma-gate-run/env > /dev/null
+          sudo chown root:forma-gate /opt/forma-gate-run/env
+          sudo chmod 640 /opt/forma-gate-run/env
+      - name: 部品を入れて組み立てる（forma-gate、見張りの値を入れる）
+        run: |
+          sudo -n -u forma-gate bash -c 'set -a; . /opt/forma-gate-run/env; set +a; cd /opt/forma-gate-run/app && npm ci --no-audit --no-fund && npm run build'
+      - name: 組み立てた物の一覧と画面に届く物を、サーバーを動かす前に写す
+        run: |
+          S="$RUNNER_TEMP/snapshot"
+          rm -rf "$S" && mkdir -p "$S/.next"
+          cp /opt/forma-gate-run/app/.next/app-path-routes-manifest.json "$S/.next/"
+          if [ -f /opt/forma-gate-run/app/.next/routes-manifest.json ]; then cp /opt/forma-gate-run/app/.next/routes-manifest.json "$S/.next/"; fi
+          cp -R /opt/forma-gate-run/app/.next/static "$S/.next/static"
+          if [ -d /opt/forma-gate-run/app/public ]; then cp -R /opt/forma-gate-run/app/public "$S/public"; fi
+      - name: ログインしていない人で確かめる（login・test-routes・client-secrets）
+        id: app
+        run: |
+          sudo -n -u forma-gate bash -c 'set -a; . /opt/forma-gate-run/env; set +a; cd /opt/forma-gate-run/app && exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3998' \
+            > "$RUNNER_TEMP/server.log" 2>&1 &
+          ok=false
+          for _ in $(seq 1 90); do
+            if curl -sS -o /dev/null http://127.0.0.1:3998/login; then ok=true; break; fi
+            sleep 1
+          done
+          if [ "$ok" != "true" ]; then echo "::error::組み立てた物が起きません"; tail -n 50 "$RUNNER_TEMP/server.log"; exit 1; fi
+          env -i PATH=/usr/bin:/bin GITHUB_OUTPUT="$GITHUB_OUTPUT" "$G/node/bin/node" "$G/tools/checks.mjs" app \
+            --base http://127.0.0.1:3998 --app "$RUNNER_TEMP/snapshot" --canary "$CANARY" --public "$G/tools/public-routes.json" --files "$RUNNER_TEMP/app-files"
+          sudo -n pkill -u forma-gate || true
+
+  # 壁の目録は試験の組の有無によらず確かめる。壁の試験（名前に wall・rls）が1件以上あって、合格していること。
+  # 壁の試験が無い（HAS_TESTS が true でない。読めないときも）なら、目録が合格でも落とす（目録だけでは walls を合格にしない）
+  walls:
+    name: walls
+    needs: [plan, gate-db, walls-no-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          PLAN: ${{ needs.plan.result }}
+          HAS_TESTS: ${{ needs.plan.outputs.walls != '' }}
+          CATALOG: ${{ needs.gate-db.outputs.catalog }}
+          TESTS: ${{ needs.gate-db.outputs.walls }}
+          HAS_DB: ${{ needs.plan.outputs.db != '' }}
+          DB_TESTS: ${{ needs.gate-db.outputs.db }}
+        run: |
+          if [ "$PLAN" != "success" ] || [ "$CATALOG" != "success" ]; then
+            echo "::error::壁が合格していません（DB の壁の目録：${CATALOG:-走っていない}）。gate-db の記録を見てください"; exit 1
+          fi
+          if [ "$HAS_TESTS" != "true" ]; then
+            echo "::error::壁の試験がありません。tests/ の下に、名前に wall か rls を含む試験（*.test.ts）を1件以上置いてください（DB の壁の目録だけでは walls を合格にしません）"; exit 1
+          fi
+          if [ "$TESTS" != "success" ]; then
+            echo "::error::壁の試験が合格していません（${TESTS:-走っていない}）。gate-db の記録を見てください"; exit 1
+          fi
+          # 本物の DB で確かめるほかの試験（db の組）があれば、その合格も要る
+          if [ "$HAS_DB" = "true" ] && [ "$DB_TESTS" != "success" ]; then
+            echo "::error::本物の DB で確かめる試験（hasWallDb を使う試験）が合格していません（${DB_TESTS:-走っていない}）。gate-db の記録を見てください"; exit 1
+          fi
+          echo "walls は合格です（DB の壁の目録と、壁の試験）"
+
+  # 壁の試験が0件だった印（何もしない。名前と合否だけが FORMA に読まれる。FORMA のカード WALLS-TRUTH-2A）。
+  # FORMA が読めるのはジョブの名前と合否だけなので、walls が落ちた理由のうち「壁の試験が0件」だけは、この印で確かに伝える
+  # （FORMA は、この印が合格で walls が落ちている時だけ、作る AI への差し戻しに「壁の試験が0件」と足す物を出す。FORMA の lib/domain/walls-failure.ts）。
+  # 動くのは、試験の組を調べ終えて（plan が成功）、壁の試験が1件も無い時だけ。walls の合否は変えない（walls はこの印の結果を見ない。
+  # walls の needs に入れてあるのは、walls が終わる前にこの印が終わっているようにするためだけ）
+  walls-no-tests:
+    name: walls-no-tests
+    needs: plan
+    if: ${{ needs.plan.result == 'success' && needs.plan.outputs.walls == '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo "壁の試験（tests/ の名前に wall・rls）が0件です"
+
+  idor:
+    name: idor
+    needs: [plan, gate-db]
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.idor != '') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          TESTS: ${{ needs.gate-db.outputs.idor }}
+        run: |
+          if [ "$TESTS" != "success" ]; then echo "::error::別の利用者の ID の試験が合格していません（${TESTS:-走っていない}）。gate-db の記録を見てください"; exit 1; fi
+          echo "idor は合格です"
+
+  permissions:
+    name: permissions
+    needs: [plan, gate-db]
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || needs.plan.outputs.permissions != '') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          TESTS: ${{ needs.gate-db.outputs.permissions }}
+        run: |
+          if [ "$TESTS" != "success" ]; then echo "::error::権限表の試験が合格していません（${TESTS:-走っていない}）。gate-db の記録を見てください"; exit 1; fi
+          echo "permissions は合格です"
+
+  login:
+    name: login
+    needs: gate-app
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          R: ${{ needs.gate-app.outputs.login }}
+        run: |
+          if [ "$R" != "success" ]; then echo "::error::ログインしていない人の確かめが合格していません（${R:-走っていない}）。gate-app の記録を見てください"; exit 1; fi
+          echo "login は合格です"
+
+  test-routes:
+    name: test-routes
+    needs: gate-app
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          R: ${{ needs.gate-app.outputs.test_routes }}
+        run: |
+          if [ "$R" != "success" ]; then echo "::error::試験用の住所の確かめが合格していません（${R:-走っていない}）。gate-app の記録を見てください"; exit 1; fi
+          echo "test-routes は合格です"
+
+  client-secrets:
+    name: client-secrets
+    needs: gate-app
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          R: ${{ needs.gate-app.outputs.client_secrets }}
+        run: |
+          if [ "$R" != "success" ]; then echo "::error::画面に届く物の鍵の確かめが合格していません（${R:-走っていない}）。gate-app の記録を見てください"; exit 1; fi
+          echo "client-secrets は合格です"
+
+  security-todo:
+    name: security-todo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: SECURITY-TODO が0件であること（コロンかかっこが続く印）
+        run: node .github/gate/checks.mjs security-todo
+
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 判定の台本を root の置き場に置く
+        run: |
+          sudo install -d -o root -g root -m 755 /opt/forma-gate /opt/forma-gate/tools
+          git cat-file blob "$GITHUB_SHA:.github/gate/checks.mjs" | sudo tee /opt/forma-gate/tools/checks.mjs > /dev/null
+          sudo chmod 644 /opt/forma-gate/tools/checks.mjs
+          mkdir -p "$RUNNER_TEMP/semgrep"
+      # FORMA の ci.yml と同じ箱（版を指紋で固定）と規則。名前で外す引数は使わない（どの深さの forma という段も外してしまう）。
+      # 結果を JSON で出し、根の forma/（FORMA の部品。プロダクトでは直せない）の下の指摘だけを除いて、残りが1件でもあれば落とす
+      - name: semgrep 1.180.0
+        run: |
+          docker run --rm -v "${PWD}:/src:ro" -v "$RUNNER_TEMP/semgrep:/out" -w /src \
+            semgrep/semgrep@sha256:529ee8a277ec8adc5b534d7c74eea0a47e9de21d62852b6ba7ac6ba9566845c3 \
+            semgrep scan --metrics=off --json --output /out/semgrep.json \
+              --config p/default --config p/typescript --config p/react --config p/nextjs
+      - name: 根の forma/ を除いた指摘が0件であること
+        run: env -i PATH=/usr/bin:/bin "$(readlink -f "$(command -v node)")" /opt/forma-gate/tools/checks.mjs semgrep "$RUNNER_TEMP/semgrep/semgrep.json"
+
+  audit:
+    name: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm audit --omit=dev --audit-level=high
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-24.04
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks を入れる（チェックサムを確かめる）
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+      - name: 全ての履歴を調べる
+        run: '"$RUNNER_TEMP/gitleaks" git . --redact --verbose --exit-code 1'

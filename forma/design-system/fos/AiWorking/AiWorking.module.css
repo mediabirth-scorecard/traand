@@ -1,0 +1,455 @@
+/* AiWorking（DS v18 bundle.css「AiWorking」と「size="inline"」「大きさと4つの状態」）。
+   作業中＝ai-ink、答え待ち＝caution-ink、済み＝done-ink、止まり＝stop-ink。回る物は無い。動くのは「いまの段」の明るさだけ。 */
+
+/* 読み上げだけの1文（live region の中の文字。見た目には出さない） */
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lampSlot {
+  display: inline-flex;
+  flex: none;
+}
+
+/* ---------- row（既定の札） ---------- */
+.row {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color var(--dur-move) var(--ease-instrument);
+}
+
+.row-wait {
+  border-color: var(--caution-ink);
+}
+
+.row-stop {
+  border-color: var(--stop-ink);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+
+.who {
+  color: var(--ai-ink);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.row-wait .who {
+  color: var(--caution-ink);
+}
+
+.row-done .who {
+  color: var(--done-ink);
+}
+
+.row-stop .who {
+  color: var(--stop-ink);
+}
+
+.stateName {
+  font-weight: 500;
+}
+
+.task {
+  color: var(--ink);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-sm-line-height);
+  font-weight: 700;
+}
+
+.code {
+  color: var(--ink-muted);
+  font-family: var(--type-num-sm-font-family);
+  font-size: var(--type-num-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.time {
+  color: var(--ink);
+  font-family: var(--type-num-md-font-family);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-num-md-font-size);
+  line-height: var(--type-num-md-line-height);
+  font-weight: var(--type-num-md-font-weight);
+}
+
+.num {
+  font-family: var(--type-num-sm-font-family);
+  font-variant-numeric: tabular-nums;
+}
+
+/* row の目安と順番（1.2.0）：時間の左に、等幅の小さな数字で縦に2つまで */
+.eta {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  color: var(--ink-muted);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stepLine {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 16px;
+}
+
+.stepMeta {
+  color: var(--ink-muted);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  letter-spacing: var(--type-label-letter-spacing);
+  white-space: nowrap;
+}
+
+/* 段の棒：済み＝ink、いまの段＝ai-ink で息をする、答え待ち＝caution-ink、止まり＝stop-ink、まだ＝line-strong。済みは左から stagger-col ずつ落ち着く */
+.steps {
+  display: flex;
+  flex: 1;
+  gap: var(--space-1);
+  max-width: 240px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.named {
+  gap: var(--space-2);
+  max-width: none;
+}
+
+.step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.bar {
+  display: block;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--line-strong);
+  transition: background-color var(--dur-settle) var(--ease-settle) calc(var(--i) * var(--stagger-col));
+}
+
+.step[data-cell="done"] .bar {
+  background: var(--ink);
+}
+
+.step[data-cell="now"] .bar {
+  background: var(--ai-ink);
+  animation-name: breathe;
+  animation-duration: var(--dur-breathe);
+  animation-timing-function: var(--ease-breathe);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.step[data-cell="wait"] .bar {
+  background: var(--caution-ink);
+}
+
+.step[data-cell="stop"] .bar {
+  background: var(--stop-ink);
+}
+
+.row-done .step .bar,
+.card-done .step .bar {
+  background: var(--done-ink);
+}
+
+.stepName {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.step[data-cell="now"] .stepName,
+.step[data-cell="wait"] .stepName,
+.step[data-cell="stop"] .stepName {
+  color: var(--ink);
+}
+
+@keyframes breathe {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- inline（枠なしの1行） ---------- */
+.inline {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  min-height: 40px;
+  color: var(--fos-fg, var(--ink));
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+.inlineWho {
+  color: var(--fos-muted-sm, var(--fos-muted, var(--ink-muted)));
+  font-family: var(--type-num-sm-font-family);
+  font-size: var(--type-index-label-font-size);
+  line-height: var(--type-index-label-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.inlineState {
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.inline-work .inlineState {
+  color: var(--fos-fg, var(--ai-ink));
+}
+
+.inline-done .inlineState {
+  color: var(--fos-fg, var(--done-ink));
+}
+
+.inline-stop .inlineState {
+  color: var(--fos-fg, var(--stop-ink));
+}
+
+.inline-wait .inlineState {
+  color: var(--fos-fg, var(--caution-ink));
+}
+
+.inlineMain {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.inlineMeta {
+  display: inline-flex;
+  gap: var(--space-2);
+  color: var(--fos-muted-sm, var(--fos-muted, var(--ink-muted)));
+  font-size: var(--type-num-sm-font-size);
+}
+
+/* ---------- card（顔の画面の札） ---------- */
+.card {
+  /* 土の地の上に置いても、札の中は surface の色のまま（受け継いだ面の変数を消す） */
+  --fos-fg: initial;
+  --fos-muted: initial;
+  --fos-muted-sm: initial;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.cardHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.cardWho {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cardTag {
+  color: var(--ink-muted);
+  font-family: var(--type-num-sm-font-family);
+  font-size: var(--type-index-label-font-size);
+  line-height: var(--type-index-label-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.cardState {
+  font-size: var(--type-heading-font-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: var(--type-heading-font-weight);
+}
+
+.card-work .cardState {
+  color: var(--ai-ink);
+}
+
+.card-wait .cardState {
+  color: var(--caution-ink);
+}
+
+.card-done .cardState {
+  color: var(--done-ink);
+}
+
+.card-stop .cardState {
+  color: var(--stop-ink);
+}
+
+.cardTask {
+  min-height: 48px;
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-sm-line-height);
+  font-weight: 500;
+}
+
+.outHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: calc(-1 * var(--space-2));
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.outHead .num {
+  color: var(--ink);
+  font-size: var(--type-num-sm-font-size);
+}
+
+/* できた物の欄は高さを取っておく（1枚ずつ着いても下の物が動かない） */
+.outs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 116px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.out {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-label-line-height);
+}
+
+.out .num {
+  color: var(--ink-muted);
+  font-size: var(--type-index-label-font-size);
+}
+
+/* 新しい物だけ、16px 上から dur-stack で着く（行き過ぎない） */
+.isNew {
+  animation-name: arrive;
+  animation-duration: var(--dur-stack);
+  animation-timing-function: var(--ease-settle);
+  animation-fill-mode: both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.more {
+  padding: var(--space-1) var(--space-3) 0;
+  color: var(--ink-muted);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.cardFoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+
+/* 390：row の時間と操作は2行目に回す。目安と順番は2行目の左に横並び */
+@media (max-width: 480px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .eta {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .bar {
+    transition: none;
+  }
+
+  .step[data-cell="now"] .bar {
+    animation-name: none;
+    opacity: 0.6;
+  }
+
+  .isNew {
+    animation-name: none;
+  }
+}

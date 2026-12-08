@@ -1,0 +1,176 @@
+/* Conversation（第19版）。左に会話、右に「決まったこと」（幅 --layout-side）。狭い画面（768px 未満）は縦に並べ、決まったことを上に。
+   面は surface に line の枠。AI の言葉は地のまま左、人の答えは surface-sunk の面で右。 */
+
+.conversation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--layout-side);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.talk {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.log {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  max-width: var(--layout-read);
+}
+
+.me {
+  justify-self: end;
+}
+
+.who {
+  flex: none;
+  min-width: var(--space-8);
+  color: var(--ai-ink);
+  font-family: var(--type-label-font-family);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-label-font-weight);
+}
+
+.bubble {
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+}
+
+.me .bubble {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ask {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.askText {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+  font-weight: 700;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.input {
+  min-width: 0;
+}
+
+.decided {
+  position: sticky;
+  top: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.decidedHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  list-style: none;
+}
+
+.decidedHead::-webkit-details-marker {
+  display: none;
+}
+
+.decidedTitle {
+  font-size: var(--type-heading-font-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: var(--type-heading-font-weight);
+}
+
+.decidedCount {
+  color: var(--ink-muted);
+  font-family: var(--type-num-md-font-family);
+  font-size: var(--type-num-md-font-size);
+  line-height: var(--type-num-md-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.decidedList {
+  display: grid;
+  margin: 0;
+  padding: var(--space-2) 0;
+  list-style: none;
+}
+
+.decidedItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+}
+
+.decidedLabel {
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+  font-weight: 700;
+}
+
+.decidedValue {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.decidedHead:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 767px) {
+  .conversation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .decided {
+    position: static;
+    order: -1;
+  }
+}

@@ -1,0 +1,90 @@
+/* いまの1行（FORMA 4.0、棚66）。箱にせず、下の線1本で本文と分ける。値はすべてトークンから取る。高さを決めておき、読み込みの前後でずれない */
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  min-height: calc(var(--space-8) + var(--space-6));
+  margin: 0 0 var(--space-6);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+}
+
+/* ラベルは墨の補足（灰色の小さなラベルを画面に散らさない） */
+.key {
+  flex: none;
+  color: var(--ink);
+  font-size: var(--type-small-font-size);
+  line-height: var(--type-small-line-height);
+}
+
+/* 切らずに折り返す（decisions.md 10/16 01:40 の④「一番上の1行を切らない」） */
+.value,
+.none,
+.next {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.value {
+  color: var(--ink);
+  font-weight: var(--type-label-font-weight);
+}
+
+.none {
+  color: var(--gray-2);
+}
+
+/* 押す所：文字だけのボタンと同じ墨の 1px の下線（主の塗りのボタンは画面の本体に1つだけ置く） */
+.next {
+  color: var(--ink);
+  font-weight: var(--type-label-font-weight);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.next:hover {
+  text-decoration-thickness: 2px;
+}
+
+.next:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.skeleton {
+  border-color: var(--line);
+  opacity: 0;
+  animation: now-line-in 1ms linear 300ms forwards;
+}
+
+@keyframes now-line-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .line {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: calc(var(--space-8) * 3);
+    margin-bottom: var(--space-4);
+  }
+}

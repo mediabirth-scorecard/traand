@@ -1,0 +1,72 @@
+{
+  "note": "FORMA の部品の棚（forma/design-system）にある部品と、画面で直に書いてはいけない元の要素の対応（FORMA から届く。手で書き換えない）。見た目を足す宣言（lookProps。前方一致で、background は background-image も、padding は padding-inline-start も、border は border-block-end も見る）がある規則だけを落とし、役割が switch・tab・menuitem・option の物や aria-pressed・aria-expanded・popoverTarget の付いた押す物は、棚に部品ができるまで通す",
+  "elements": [
+    {
+      "element": "button",
+      "part": "Button",
+      "importPath": "@/forma/design-system/Button",
+      "allowClassCalls": [
+        "buttonClassName"
+      ],
+      "allowWhen": {
+        "roles": [
+          "switch",
+          "tab",
+          "menuitem",
+          "option"
+        ],
+        "attributes": [
+          "aria-pressed",
+          "aria-expanded",
+          "popoverTarget",
+          "popovertarget"
+        ]
+      }
+    },
+    {
+      "element": "table",
+      "part": "Table",
+      "importPath": "@/forma/design-system/Table",
+      "allowClassCalls": [],
+      "allowWhen": {
+        "roles": [],
+        "attributes": []
+      }
+    }
+  ],
+  "cssLooks": [
+    {
+      "part": "Button",
+      "elements": [
+        "button"
+      ],
+      "classSuffixes": [
+        "Button",
+        "button",
+        "Btn",
+        "btn"
+      ],
+      "allowSelectorParts": [
+        "[role=\"switch\"]",
+        "[role=\"tab\"]",
+        "[role=\"menuitem\"]",
+        "[role=\"option\"]",
+        "[aria-pressed",
+        "[aria-expanded",
+        "[popovertarget"
+      ],
+      "lookProps": [
+        "background",
+        "color",
+        "border",
+        "padding",
+        "font",
+        "line-height",
+        "text-decoration",
+        "outline",
+        "box-shadow",
+        "min-height"
+      ]
+    }
+  ]
+}

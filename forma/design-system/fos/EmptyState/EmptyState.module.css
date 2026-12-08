@@ -1,0 +1,15 @@
+/* EmptyState（第19版）。Lamp（xs）と1行だけ。枠・面・大きな数字は置かない（置いた区画の中にそのまま並ぶ）。 */
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--layout-hit);
+  color: var(--ink-muted);
+}
+
+.text {
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}

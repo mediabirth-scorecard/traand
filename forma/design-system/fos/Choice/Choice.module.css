@@ -1,0 +1,201 @@
+/* Choice（第19版に足す案）。押せるタイル：surface・radius-sm・高さ 44px 以上。
+   選んだ物は ink の 2px の枠（内側の輪で太らせ、位置をずらさない）と Lamp done。ホバーは surface-sunk、焦点は focus-ring。 */
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.groupLabel,
+.sectionLabel {
+  color: var(--ink);
+  font-family: var(--type-label-font-family);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.sectionLabel {
+  color: var(--ink-muted);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.grid {
+  grid-template-columns: repeat(var(--cols-wide, 3), minmax(0, 1fr));
+}
+
+/* 1列の並び（layout="list"）。狭いときの崩し方は下の @container */
+.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 方眼・帯の名前は時間や日にちの短い言葉なので、1行のまま */
+.grid .name,
+.strip .name {
+  white-space: nowrap;
+}
+
+/* 日にちの帯：並びの中だけ横に送る（ページは横に送らない） */
+.strip {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+
+.strip .choice {
+  flex: 0 0 auto;
+  min-width: 104px;
+  scroll-snap-align: start;
+}
+
+.choice {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  /* 押せるタイルの境は line-strong（surface に対して 3:1。WCAG 1.4.11） */
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--type-body-font-family);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, box-shadow;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: linear;
+}
+
+.choice:hover {
+  background: var(--surface-sunk);
+}
+
+.choice:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.on {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.on:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--ink), var(--focus-ring);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  word-break: keep-all;
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-sm-line-height);
+  font-weight: 500;
+}
+
+.meta {
+  color: var(--ink-muted);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+.figure {
+  flex: none;
+  font-family: var(--type-num-md-font-family);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-num-md-font-size);
+  line-height: var(--type-num-md-line-height);
+  font-weight: var(--type-num-md-font-weight);
+  white-space: nowrap;
+}
+
+/* 選んだ印の場所は空でも取っておく（選ぶと幅が変わって並びが揺れないように） */
+.mark {
+  display: inline-flex;
+  flex: none;
+  justify-content: flex-end;
+  /* Lamp sm の台（31px）が入る幅 */
+  width: 32px;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--stop-ink);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+/* 狭い並び（390 の1列など）：数字は名前の下の段に回す（名前を細切れに折り返さない） */
+@container (max-width: 420px) {
+  .single .choice {
+    flex-wrap: wrap;
+  }
+
+  .single .body {
+    flex-basis: 0;
+  }
+
+  .single .figure {
+    flex-basis: 100%;
+    order: 3;
+  }
+}
+
+/* 狭い画面の列の数 */
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(var(--cols-compact, 2), minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice {
+    transition: none;
+  }
+}

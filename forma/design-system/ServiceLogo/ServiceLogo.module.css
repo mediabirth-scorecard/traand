@@ -1,0 +1,71 @@
+/* サービスのロゴ。白い四角の台（線 1px）に公式の形と色で描く。台と名前の色・余白はトークンだけ。
+   ロゴの色だけは各社の公式の色（docs/design/brand/brand.json）をそのまま使う（変えない）。 */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  min-width: 0;
+}
+
+.logo[data-text="body"] {
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+}
+
+.logo[data-text="small"] {
+  font-family: var(--type-small-font-family);
+  font-size: var(--type-small-font-size);
+  line-height: var(--type-small-line-height);
+}
+
+.logo[data-text="label"] {
+  font-family: var(--type-label-font-family);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tile {
+  --tile: 20px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tile);
+  block-size: var(--tile);
+  box-sizing: border-box;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--gray-1);
+  font-family: var(--type-label-font-family);
+  font-weight: var(--type-label-font-weight);
+  font-size: var(--type-label-font-size);
+  line-height: 1;
+}
+
+/* 大きさは 16/20/24/32 の4つだけ（デザインシステムの部品の決まり）。頭文字はどの大きさでも 14px（補足の文字より小さくしない） */
+.tile[data-size="16"] { --tile: 16px; }
+.tile[data-size="20"] { --tile: 20px; }
+.tile[data-size="24"] { --tile: 24px; }
+.tile[data-size="32"] { --tile: 32px; }
+
+/* 仮の印（素材集にないサービス）：頭文字だけ。面は塗らない */
+.tile[data-fallback] {
+  color: var(--gray-2);
+}
+
+/* ロゴは台の 2/3 の大きさ（周りに余白を残す。各社のきまりの「余白」） */
+.svg {
+  inline-size: 66%;
+  block-size: 66%;
+  display: block;
+}

@@ -1,0 +1,83 @@
+/* ActionDisc（DS v18 bundle.css「ActionDisc」）。塗りは ink、文字は on-ink だけ（dark では ink が明るくなるので、暗い地でも浮く）。
+   lg 120px（既定）・md 88px。影・光沢・ガラスのぼかしは使わない。 */
+
+.disc {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-settle) var(--ease-settle),
+    background-color var(--dur-fast) linear;
+}
+
+.md {
+  width: 88px;
+  height: 88px;
+}
+
+.lg {
+  width: 120px;
+  height: 120px;
+}
+
+.disc:hover {
+  background: var(--ink-muted);
+}
+
+.disc:active {
+  transform: scale(0.96);
+  transition: transform var(--dur-press) var(--ease-instrument);
+}
+
+.disc:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.disc:disabled {
+  cursor: not-allowed;
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  transform: none;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.label {
+  max-width: 6em;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc {
+    transition: none;
+  }
+
+  .disc:active {
+    transform: none;
+    transition: none;
+  }
+}

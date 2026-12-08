@@ -1,0 +1,31 @@
+# 権限・データベース・自動検査・取り込んだ部品の変更は、管理者の確認が必須（FORMA の憲法8）
+/supabase/migrations/ @mediabirth-scorecard
+/forma/ @mediabirth-scorecard
+/forma.parts.json @mediabirth-scorecard
+/.github/ @mediabirth-scorecard
+/package.json @mediabirth-scorecard
+/package-lock.json @mediabirth-scorecard
+/next.config.* @mediabirth-scorecard
+/proxy.* @mediabirth-scorecard
+# 公開した後の見張り：エラーの知らせに個人情報を出さないことは、ここが道の型だけを渡すことに頼っている（FORMA の T42）
+/instrumentation.* @mediabirth-scorecard
+# 作り手の枝で preview を作らない設定（FORMA の決めごと「作り手の PR の preview」）。印だけ：止めているのは Vercel の Ignored Build Step と、AI がルートのファイルを書けないこと
+/vercel.json @mediabirth-scorecard
+# スマホのアプリ（モバイルアプリの形のとき）：取り込む部品・組み立ての設定・鍵の扱い（FORMA の T62）
+/mobile/package.json @mediabirth-scorecard
+/mobile/package-lock.json @mediabirth-scorecard
+/mobile/app.config.ts @mediabirth-scorecard
+/mobile/eas.json @mediabirth-scorecard
+/mobile/src/env.ts @mediabirth-scorecard
+/mobile/src/supabase.ts @mediabirth-scorecard
+/mobile/src/forma-tokens.json @mediabirth-scorecard
+# 見た目と間の lint：規則・どこを見るか・部品の対応・基準と、基準を増やさない試験（FORMA の T69「世界基準の関所」）
+/eslint.config.* @mediabirth-scorecard
+/scripts/eslint/ @mediabirth-scorecard
+/tests/lint-baseline.test.ts @mediabirth-scorecard
+# 品質の関所：基準の表の写し・計り方・判定・ひな形の通しの動き（FORMA の #853。値を緩めない）
+/scripts/quality/ @mediabirth-scorecard
+# test と build の失敗を注記にする台本：合否をコマンドから受け取る（FORMA の KASHI-ST-006。書き換えると落ちた build を通せる）
+/scripts/ci/ @mediabirth-scorecard
+# 試験の設定：どの試験を動かすかを変えると、基準を増やさない試験を外せる
+/vitest.config.* @mediabirth-scorecard

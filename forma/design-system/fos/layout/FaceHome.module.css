@@ -1,0 +1,198 @@
+/* 顔のホーム。ヒーローは土の地1色（radius-lg・内側 space-12・最小の高さ 440／390 は内側 space-6）。影・グラデーション・ぼかしは使わない */
+.muted {
+  color: var(--fos-muted, var(--ink-muted));
+}
+
+.hero {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+}
+.heroTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.en {
+  color: var(--fos-muted, inherit);
+}
+.pattern {
+  display: none;
+}
+.heroFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.metric {
+  min-width: 0;
+}
+.figure {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.figureLabel {
+  color: var(--fos-muted, inherit);
+}
+.figureRow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.figureUnit {
+  flex: none;
+}
+
+/* 主の操作：390 では下の actionbar（丸は中央、長丸は右） */
+.heroAction {
+  position: fixed;
+  z-index: var(--fos-z-bar, 20);
+  left: 0;
+  right: 0;
+  bottom: var(--fos-dock, 0);
+  display: flex;
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--fos-dock-safe, env(safe-area-inset-bottom, 0)));
+}
+/* 丸の主の操作は、390 でもヒーローの中（下の帯に固定すると、下の一覧の行の上に浮いて文字と重なる） */
+.discSlot {
+  position: static;
+  padding: 0;
+  justify-content: flex-start;
+}
+.discSlot > * {
+  width: calc(var(--space-16) + var(--space-6));
+  height: calc(var(--space-16) + var(--space-6));
+  font-size: var(--type-body-font-size);
+}
+.buttonSlot {
+  justify-content: flex-end;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.note {
+  margin: 0;
+  color: var(--fos-muted, inherit);
+}
+/* ログインの入口：主の操作のすぐ上の知らせ（入れなかった理由。Notice は surface の帯なので土の地の上でも読める） */
+.alert {
+  min-width: 0;
+}
+.alert:empty {
+  display: none;
+}
+/* ログインの入口：ヒーローだけ。中身に合う高さ（顔のホームの最小の高さを取らない）で、入力と段の一列（layout-form）の幅に中央で置く */
+.gate {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--layout-form) + var(--space-12) * 2);
+  margin-inline: auto;
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+}
+/* ログインの入口：題・1行・主を左の1本の線にそろえる（数字の欄が無いので、空の置き場を外す） */
+.gate .heroFoot {
+  justify-content: flex-start;
+}
+.gate .heroFoot > span:empty {
+  display: none;
+}
+.gate .alert > p {
+  margin: 0;
+}
+/* ログインの入口：主は面の中に置く（下の帯に移さない） */
+.gate .heroAction {
+  position: static;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+/* 盤：MetricTile・CardStack・AiWorking の枠（方眼の1こま） */
+.cell {
+  display: flex;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+.cell > * {
+  flex: 1;
+}
+.gauge {
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+}
+
+/* stream：顔の画面で唯一の行の並び（表の見出しは付けない） */
+.stream {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.stream > li + li {
+  border-top: 1px solid var(--line);
+}
+.streamRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-12);
+  padding: 0 var(--space-6);
+  color: var(--ink);
+  text-decoration: none;
+}
+.streamPress:hover {
+  background: var(--surface-sunk);
+}
+.streamPress:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+.streamText {
+  flex: 1;
+}
+.streamAt {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    min-height: var(--fos-hero-h);
+    padding: var(--space-12);
+  }
+  .gate {
+    min-height: 0;
+    gap: var(--space-6);
+  }
+  .pattern {
+    display: block;
+  }
+  .heroAction {
+    position: static;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+  .discSlot > * {
+    width: calc(var(--space-16) * 2 - var(--space-2));
+    height: calc(var(--space-16) * 2 - var(--space-2));
+    font-size: var(--type-heading-font-size);
+  }
+  .cell {
+    grid-column: span var(--fos-span, 1);
+  }
+}

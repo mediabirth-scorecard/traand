@@ -1,0 +1,271 @@
+/* 一覧。wide は部品の Table（日にちの見出しごとに1つ）、compact は行の並び（行 64 以上）。横に送る表は作らない */
+
+/* ---------- toolbar（左に範囲、右に時点） ---------- */
+.toolbar {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.scope {
+  min-width: 0;
+}
+/* 390 でも押せる所を 44px 以上に（「今日」のような短い名前のタブ） */
+.scope [role="tab"] {
+  min-width: var(--layout-hit);
+  justify-content: center;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+.filtersWide {
+  display: none;
+}
+.filtersCompact {
+  display: inline-flex;
+}
+.sheetFields {
+  display: grid;
+  gap: var(--space-4);
+}
+.filter {
+  min-width: 0;
+}
+.search {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  flex: 1 1 calc(var(--layout-nav) - var(--space-8));
+  min-width: 0;
+}
+.searchField {
+  flex: 1;
+  min-width: 0;
+}
+.asOf {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--layout-hit);
+  margin-left: auto;
+  color: var(--ink-muted);
+}
+.stale {
+  color: var(--caution-ink);
+}
+
+@media (min-width: 1024px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-4);
+  }
+  .tools {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+  .filtersWide {
+    display: flex;
+    gap: var(--space-3);
+  }
+  .filtersCompact {
+    display: none;
+  }
+  .search {
+    flex: 0 1 calc(var(--layout-nav) + var(--space-8));
+  }
+}
+
+/* ---------- list と panel ---------- */
+.body {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.list {
+  min-width: 0;
+}
+
+/* wide：部品の Table。行全体を押せるように、1列目の行き先を行の大きさに広げる */
+.tables {
+  display: none;
+}
+.table table {
+  table-layout: fixed;
+}
+.table tr {
+  position: relative;
+}
+.table tbody tr:has(.stretch):hover > * {
+  background: var(--surface-sunk);
+}
+/* 今に一番近い行（行の地を surface-sunk、文字の太さ 500） */
+.table tbody tr:has([data-fos-highlight]) > * {
+  background: var(--surface-sunk);
+  font-weight: var(--type-label-font-weight);
+}
+.mark {
+  display: none;
+}
+.stretch {
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.stretch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.stretch:focus-visible {
+  outline: 2px solid transparent;
+}
+.stretch:focus-visible::after {
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+.num {
+  font-family: var(--type-num-sm-font-family);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.code {
+  font-family: var(--type-num-sm-font-family);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* compact：行の並び */
+.rows,
+.rowList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rows {
+  display: grid;
+  gap: var(--space-4);
+}
+.rowGroup {
+  display: grid;
+  gap: var(--space-1);
+}
+.groupHead {
+  color: var(--ink);
+}
+.rowList {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+}
+.rowList > li + li {
+  border-top: 1px solid var(--line);
+}
+.rowItem {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--space-16);
+  padding: var(--space-2) var(--space-4);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+}
+li.highlight > .rowItem {
+  background: var(--surface-sunk);
+  font-weight: var(--type-label-font-weight);
+}
+.rowPress {
+  cursor: pointer;
+}
+.rowPress:hover {
+  background: var(--surface-sunk);
+}
+.rowPress:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+.line1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.lead {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trail {
+  flex: none;
+}
+.line2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-muted);
+}
+
+/* 行の編集の段：compact は部品の Sheet、wide は右の 400px */
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--layout-topbar);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+.panelTitle {
+  margin: 0;
+  min-width: 0;
+}
+.panelTitle:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+.panelBody {
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .tables {
+    display: grid;
+    gap: var(--space-6);
+  }
+  .rows {
+    display: none;
+  }
+  .withPanel {
+    grid-template-columns: minmax(0, 1fr) var(--layout-panel);
+    align-items: start;
+  }
+  .panel {
+    position: sticky;
+    top: var(--space-8);
+    max-height: calc(100vh - var(--space-16));
+  }
+}

@@ -1,0 +1,194 @@
+/* BigNumber（DS v18 bundle.css「BigNumber」）。数字は全て font-mono の等幅。文字の色は親（面の on-…）を受け継ぐ。 */
+
+.bignum {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
+}
+
+.label {
+  color: var(--fos-muted-sm, var(--fos-muted, var(--ink-muted)));
+  font-family: var(--type-label-font-family);
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.en {
+  font-family: var(--type-display-sm-font-family);
+  font-size: var(--type-display-sm-font-size);
+  line-height: var(--type-display-sm-line-height);
+  font-weight: var(--type-display-sm-font-weight);
+  letter-spacing: var(--type-display-sm-letter-spacing);
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.value {
+  display: inline-flex;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.giant .value {
+  font-size: var(--type-num-giant-font-size);
+  font-weight: var(--type-num-giant-font-weight);
+  letter-spacing: var(--type-num-giant-letter-spacing);
+}
+
+.xl .value {
+  font-size: var(--type-num-xl-font-size);
+  font-weight: var(--type-num-xl-font-weight);
+  letter-spacing: var(--type-num-xl-letter-spacing);
+}
+
+.lg .value {
+  font-size: var(--type-num-lg-font-size);
+  font-weight: var(--type-num-lg-font-weight);
+  letter-spacing: var(--type-num-lg-letter-spacing);
+}
+
+.unit {
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  line-height: 1;
+  font-weight: 500;
+}
+
+.giant .unit,
+.xl .unit {
+  font-size: var(--type-heading-font-size);
+}
+
+.sub {
+  color: var(--fos-muted-sm, var(--fos-muted, var(--ink-muted)));
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+/* 回る数字のダイヤル：1桁は高さ 1em の窓。帯（0〜9）を --n 桁ぶん上へ送る */
+.dial {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--n) * -1em));
+  transition: transform var(--dur-base) var(--ease-instrument);
+}
+
+.strip > span {
+  height: 1em;
+  line-height: 1;
+}
+
+.sep {
+  display: inline-block;
+  height: 1em;
+  line-height: 1;
+}
+
+/* 最初に出るときだけ 0 から回る（行き過ぎない。桁ごとに stagger-digit ずつ遅らせる） */
+.rolling .strip {
+  animation-name: dial-in;
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-instrument);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--i) * var(--stagger-digit));
+}
+
+@keyframes dial-in {
+  from {
+    transform: translateY(0);
+  }
+}
+
+/* いちばん近い入れ物（container-type。MetricTile の数字の欄）が狭いときは、数字の長さ（data-len）に合わせて文字の段を下げる。
+   値の文字を切らない・はみ出さない（幅の目安は Martian Mono の1字 ≒ 0.55em と単位の分）。段は num-giant → num-xl → num-lg → num-md のトークンだけ。広い順に書き、狭い方が後で勝つ */
+@container (max-width: 900px) {
+  .giant[data-len="l"] .value {
+    font-size: var(--type-num-xl-font-size);
+    letter-spacing: var(--type-num-xl-letter-spacing);
+  }
+}
+
+@container (max-width: 650px) {
+  .giant[data-len="m"] .value {
+    font-size: var(--type-num-xl-font-size);
+    letter-spacing: var(--type-num-xl-letter-spacing);
+  }
+}
+
+@container (max-width: 530px) {
+  .giant[data-len="l"] .value,
+  .xl[data-len="l"] .value {
+    font-size: var(--type-num-lg-font-size);
+    letter-spacing: var(--type-num-lg-letter-spacing);
+  }
+}
+
+@container (max-width: 390px) {
+  .giant[data-len="s"] .value {
+    font-size: var(--type-num-xl-font-size);
+    letter-spacing: var(--type-num-xl-letter-spacing);
+  }
+}
+
+@container (max-width: 380px) {
+  .giant[data-len="m"] .value,
+  .xl[data-len="m"] .value {
+    font-size: var(--type-num-lg-font-size);
+    letter-spacing: var(--type-num-lg-letter-spacing);
+  }
+}
+
+@container (max-width: 280px) {
+  .giant[data-len="l"] .value,
+  .xl[data-len="l"] .value,
+  .lg[data-len="l"] .value {
+    font-size: var(--type-num-md-font-size);
+    letter-spacing: 0;
+  }
+}
+
+@container (max-width: 240px) {
+  .giant[data-len="s"] .value,
+  .xl[data-len="s"] .value {
+    font-size: var(--type-num-lg-font-size);
+    letter-spacing: var(--type-num-lg-letter-spacing);
+  }
+}
+
+@container (max-width: 200px) {
+  .giant[data-len="m"] .value,
+  .xl[data-len="m"] .value,
+  .lg[data-len="m"] .value {
+    font-size: var(--type-num-md-font-size);
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    transition: none;
+  }
+
+  .rolling .strip {
+    animation-name: none;
+  }
+}

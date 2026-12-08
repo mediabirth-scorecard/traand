@@ -1,0 +1,101 @@
+/* StopPanel（DS v18 bundle.css「StopPanel」）。面は stop、文字と線は全て on-stop（白抜きの赤は使わない）。角は radius-lg、内側は space-8。 */
+
+.panel {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-8);
+  padding: var(--space-8);
+  border-radius: var(--radius-lg);
+  background: var(--stop);
+  color: var(--on-stop);
+  /* 中の BigNumber のラベル・補足も on-stop にする */
+  --fos-fg: var(--on-stop);
+  --fos-muted: var(--on-stop);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+
+.list {
+  align-self: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--on-stop);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+.item:last-child {
+  border-bottom: 1px solid var(--on-stop);
+}
+
+.code {
+  font-family: var(--type-num-sm-font-family);
+  font-size: var(--type-num-sm-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.reason {
+  font-weight: 500;
+}
+
+.line {
+  grid-column: 3;
+  margin-top: calc(-1 * var(--space-2));
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+/* 行の押す物（2.1.0）：右の列。stop の面の上なので、線と文字は on-stop（ink の文字・surface-sunk のホバーは使わない） */
+.item .act {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  border-color: var(--on-stop);
+  background: transparent;
+  color: var(--on-stop);
+}
+
+.item .act:hover {
+  background: var(--on-stop);
+  color: var(--stop);
+}
+
+/* 390：数字の下に理由を並べる */
+@media (max-width: 720px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+}
+
+/* 390：押す物は理由の下に回し、横いっぱいにする（右へはみ出さない） */
+@media (max-width: 480px) {
+  .item {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .item .act {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: stretch;
+  }
+}

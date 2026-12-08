@@ -1,0 +1,79 @@
+/* 「？」の部品（FORMA 4.0、棚66）。影なし、浮く物は線の 1px の縁だけ。色・文字・余白・角はトークンだけ。 */
+
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+/* 押せる所は 24px。丸の枠は付けず「？」の字だけ（灰の字、ホバーと開いている間は墨の字に下線） */
+.trigger {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gray-2);
+  font-family: var(--type-label-font-family);
+  font-size: var(--type-label-font-size);
+  font-weight: var(--type-label-font-weight);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.trigger:hover {
+  color: var(--ink);
+}
+
+/* 押した直後に変わる（開いている間も印を残す） */
+.trigger:active,
+.trigger:has(+ .panel:popover-open) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.trigger:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+/* 開く説明。anchor の位置合わせが使えないブラウザでは、ブラウザの既定（画面の真ん中）に出す */
+.panel {
+  max-inline-size: min(320px, calc(100vw - var(--space-8)));
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--type-small-font-family);
+  font-size: var(--type-small-font-size);
+  font-weight: var(--type-small-font-weight);
+  line-height: var(--type-small-line-height);
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
+/* anchor の位置合わせが使えるブラウザだけ、ボタンの下に出す（使えないブラウザで margin が効いて左上に寄らないように） */
+@supports (position-area: bottom) {
+  .panel {
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline;
+    margin: var(--space-2) 0 0;
+  }
+}
+
+/* スマホ：画面の下に出す（指の届く所）。ボタンの下に出す位置合わせを外し、幅いっぱいに出す */
+@media (max-width: 480px) {
+  .panel {
+    position: fixed;
+    position-area: none;
+    position-try-fallbacks: none;
+    inset: auto var(--space-4) var(--space-4);
+    margin: 0;
+    max-inline-size: none;
+  }
+}

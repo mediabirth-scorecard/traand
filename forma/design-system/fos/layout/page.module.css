@@ -1,0 +1,59 @@
+/* 骨組みの型の根（ListPage・DetailPage・FormPage・Wizard・FaceHome）。外の余白・中身の最大幅・区画の間を型が持つ。
+   compact（1024 未満）が既定、wide は @media (min-width: 1024px)。1024px は layout-break（メディアクエリに var() を書けないため。試験で食い違いを止める） */
+
+.page {
+  box-sizing: border-box;
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: calc(var(--layout-content) + var(--space-8) * 2);
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-12);
+}
+/* 390 で主の操作が下に固定されるとき、その高さの分だけ下を空ける */
+.page:has([data-fos-actionbar]) {
+  padding-bottom: calc(var(--layout-hit) + var(--space-6) + var(--space-12));
+}
+@media (min-width: 1024px) {
+  .page {
+    padding: var(--space-8) var(--space-8) var(--space-16);
+  }
+  .page:has([data-fos-actionbar]) {
+    padding-bottom: var(--space-16);
+  }
+}
+
+/* 入力と段の画面：layout-form を左寄せ（横の行き先の隣から 32） */
+.form {
+  max-width: calc(var(--layout-form) + var(--space-8) * 2);
+  margin: 0;
+}
+/* 読む画面：layout-read（日本語で 1行 約 45字） */
+.read {
+  max-width: calc(var(--layout-read) + var(--space-8) * 2);
+}
+
+/* 顔：タイルの内側 space-8・間 space-2・角 radius-lg・高さ 224、大きな区切り space-12、上下 space-16 */
+.face {
+  --fos-tile-pad: var(--space-8);
+  --fos-tile-gap: var(--space-2);
+  --fos-tile-radius: var(--radius-lg);
+  --fos-tile-h: calc(var(--space-16) * 3 + var(--space-8));
+  --fos-kind-grid-compact: 1;
+  --fos-hero-h: calc(var(--space-16) * 6 + var(--space-12) + var(--space-2));
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-16);
+}
+@media (min-width: 1024px) {
+  .face {
+    gap: var(--space-2);
+    padding: var(--space-16) var(--space-12);
+    max-width: calc(var(--layout-content) + var(--space-12) * 2);
+  }
+}
+/* 顔の大きな区切り（盤の後の stop・stream） */
+.faceBreak {
+  margin-top: var(--space-12);
+}

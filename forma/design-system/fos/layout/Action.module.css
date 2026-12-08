@@ -1,0 +1,67 @@
+/* 押す物の置き場所。確かめの段（その場の2段）と「その他の操作」 */
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+.note {
+  flex: 1 1 calc(var(--layout-nav) - var(--space-8));
+  min-width: 0;
+  color: var(--ink);
+}
+.confirmButtons {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+/* 「その他の操作」の面の中の並び */
+.moreList {
+  display: grid;
+  gap: var(--space-2);
+}
+.moreItem {
+  justify-content: flex-start;
+}
+
+/* 行き先の大きな丸（ActionDisc と同じ形のリンク。ActionDisc は <button> だけのため）。塗りは ink だけ */
+.disc {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(var(--space-16) * 2 - var(--space-2));
+  height: calc(var(--space-16) * 2 - var(--space-2));
+  padding: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) linear;
+}
+.disc:hover {
+  background: var(--ink-muted);
+}
+.disc:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+.disc[aria-disabled="true"] {
+  cursor: not-allowed;
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .disc {
+    transition: none;
+  }
+}

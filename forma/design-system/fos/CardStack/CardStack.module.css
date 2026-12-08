@@ -1,0 +1,155 @@
+/* CardStack（DS v18 bundle.css「CardStack」）。広げるは dur-fan（360ms）、たたむは dur-stack（260ms）、曲線は ease-settle。
+   カードごとに stagger-card（28ms）ずつ。行き過ぎて戻らない。 */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+
+.title {
+  font-size: var(--type-heading-font-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: var(--type-heading-font-weight);
+}
+
+.toggle {
+  margin-left: auto;
+}
+
+.index {
+  color: var(--fos-muted-sm, var(--fos-muted, var(--ink-muted)));
+  font-family: var(--type-index-label-font-family);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-index-label-font-size);
+  line-height: var(--type-index-label-line-height);
+  letter-spacing: var(--type-index-label-letter-spacing);
+  white-space: nowrap;
+}
+
+.list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: height var(--dur-stack) var(--ease-settle);
+}
+
+.open .list {
+  transition-duration: var(--dur-fan);
+}
+
+.slot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  transform-origin: 50% 0;
+  transition: transform var(--dur-stack) var(--ease-settle);
+  will-change: transform;
+}
+
+.open .slot {
+  transition-duration: var(--dur-fan);
+}
+
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  overflow: hidden;
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-lg);
+}
+
+/* 新しく束に加わった1枚だけ、上から dur-stack で着く（周りのカードは動かない） */
+.isNew .card {
+  animation-name: arrive;
+  animation-duration: var(--dur-stack);
+  animation-timing-function: var(--ease-settle);
+  animation-fill-mode: both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+}
+
+.label {
+  color: var(--fos-muted-sm, var(--fos-muted, var(--ink-muted)));
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.name {
+  min-width: 0;
+  font-size: var(--type-heading-font-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: var(--type-heading-font-weight);
+}
+
+.value {
+  font-family: var(--type-num-md-font-family);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-num-md-font-size);
+  line-height: var(--type-num-md-line-height);
+  font-weight: var(--type-num-md-font-weight);
+  white-space: nowrap;
+}
+
+.unit {
+  margin-left: var(--space-1);
+  font-family: var(--type-body-sm-font-family);
+  font-size: var(--type-body-sm-font-size);
+  font-weight: 500;
+}
+
+.body {
+  margin-top: auto;
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list,
+  .slot {
+    transition: none;
+  }
+
+  .isNew .card {
+    animation-name: none;
+  }
+}

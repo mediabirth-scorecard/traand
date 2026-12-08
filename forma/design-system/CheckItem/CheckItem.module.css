@@ -1,0 +1,179 @@
+/* 開いて直せる項目（FORMA 4.0、棚66）。値はすべてトークンから取る。
+   印と「OK」は見せない。まだ＝名前だけ灰色／聞いています＝名前を墨に「聞いています」／埋まった＝名前を墨に、中身が浮かび上がる。
+   動くのは状態が変わった瞬間だけ（480ms、--motion-fill）。大きさは変えないので、ずれない */
+.item {
+  border-radius: var(--radius-sm);
+}
+
+/* 並べたときの線。ol/li で包んでも消えないよう、li の並びでも引く */
+.item + .item,
+:where(li + li) > .item {
+  border-top: 1px solid var(--line);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.headButton {
+  cursor: pointer;
+}
+
+.headButton:hover .label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.headButton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* 印は出さない（番号と丸はやめた） */
+.mark {
+  display: none;
+}
+
+.check {
+  fill: none;
+  stroke: currentColor;
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--gray-2);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-label-font-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--motion-fill) var(--motion-ease-out);
+}
+
+.item[data-state="asking"] .label,
+.item[data-state="done"] .label {
+  color: var(--ink);
+}
+
+/* 言葉：「聞いています」と、渡された言葉（「提案で決めます」など）だけ。「まだ」「OK」は読み上げだけ */
+.word {
+  justify-self: end;
+  display: none;
+  color: var(--gray-2);
+  font-size: var(--type-small-font-size);
+  line-height: var(--type-small-line-height);
+  white-space: nowrap;
+}
+
+.word[data-word="custom"],
+.item[data-state="asking"] .word {
+  display: inline;
+}
+
+.item[data-state="asking"] .word {
+  color: var(--ink);
+}
+
+.item[data-changed] .word {
+  /* 長い書き方（短い書き方の中に var() を入れると CSS Modules が @keyframes の名前を置き換えず、動きが当たらない。FORMA の PR-1 で見つけた） */
+  animation-name: fill-in;
+  animation-duration: var(--motion-fill);
+  animation-timing-function: var(--motion-ease-out);
+}
+
+/* 埋まった瞬間：名前の下に中身が浮かび上がる（開いた中身も同じ動き） */
+@keyframes fill-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+/* 開いた中身。高さを動かさず、浮かび上がるだけ */
+.body {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-3);
+  /* 長い書き方（短い書き方の中に var() を入れると CSS Modules が @keyframes の名前を置き換えず、動きが当たらない。FORMA の PR-1 で見つけた） */
+  animation-name: fill-in;
+  animation-duration: var(--motion-fill);
+  animation-timing-function: var(--motion-ease-out);
+}
+
+.content {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+  white-space: pre-wrap;
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
+.item[data-pending] .content {
+  color: var(--gray-2);
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.textarea {
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--gray-2);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+  resize: none;
+  field-sizing: content;
+}
+
+.textarea:focus-visible {
+  border-color: var(--ink);
+  outline: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label {
+    transition: none;
+  }
+
+  .item[data-changed] .word,
+  .body {
+    animation: none;
+  }
+}

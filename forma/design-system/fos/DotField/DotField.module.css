@@ -1,0 +1,9 @@
+/* DotField（DS v18 bundle.css「DotField」）。色は親の color。土の地の上では on-earth-muted、地の上では ink-muted に寄せる。動かさない。 */
+
+.field {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  color: var(--fos-muted, var(--ink-muted));
+  fill: currentColor;
+}

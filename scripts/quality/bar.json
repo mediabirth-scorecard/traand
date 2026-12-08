@@ -1,0 +1,53 @@
+{
+  "note": "FORMA の基準の表（data/quality-bar/v1.json）の写し。FORMA が置く。値を変えない（緩めるのは FORMA の管理者が基準の表を変えるときだけ）",
+  "version": 1,
+  "items": [
+    {
+      "key": "inp",
+      "label": "押してからの反応（INP）",
+      "metric": "inp",
+      "unit": "ms",
+      "max": 100,
+      "tool": "playwright"
+    },
+    {
+      "key": "cls",
+      "label": "ずれ（CLS）",
+      "metric": "cls",
+      "unit": "score",
+      "max": 0,
+      "tool": "playwright"
+    },
+    {
+      "key": "flash",
+      "label": "一瞬だけ出る印（300ms 未満で消える印）",
+      "metric": "flash",
+      "unit": "count",
+      "max": 0,
+      "tool": "playwright"
+    },
+    {
+      "key": "lcp",
+      "label": "主な画面が出るまで（LCP）",
+      "metric": "lcp",
+      "unit": "ms",
+      "max": 1800,
+      "tool": "playwright"
+    },
+    {
+      "key": "a11y_aa",
+      "label": "アクセシビリティ AA（自動点検で問題 0）",
+      "metric": "a11y_violations",
+      "unit": "count",
+      "max": 0,
+      "tool": "axe",
+      "standard": [
+        "wcag2a",
+        "wcag2aa",
+        "wcag21a",
+        "wcag21aa",
+        "wcag22aa"
+      ]
+    }
+  ]
+}

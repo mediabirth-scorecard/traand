@@ -1,0 +1,23 @@
+/* TRAAND の色と書体。トークンは FOS デザインシステム第18版（forma/design-system/fos/tokens/tokens.css。light と dark）。
+   ここで差しかえてよいのは次の変数だけ（FORMA の docs/decisions.md 2026-10-22 の決め6）：
+   地の色（--ground --surface --surface-sunk --grid --line --line-strong）、
+   土の地（--earth-sand --earth-khaki --earth-sage --earth-olive --earth-clay）、
+   顔の面（--face-olive --face-sage --face-mist --face-apricot --face-pink --face-brick）、
+   差し色（--signal-yellow --signal-orange --signal-green --signal-oxblood）、
+   書体（--font-display --font-sans --font-mono）。
+   書く所は下の3つの段だけ。1つ目（:root）は light、2つ目と3つ目は dark で、dark の2つには同じ値を書く。
+   地の色と土の地は light と dark で値が違う。1つ目だけに書けば light だけが替わり、dark は FOS の dark の値のまま出る。
+   墨（--ink など）・面の上の文字（--on-*）・状態の色・文字の段・余白・角・影・動き・配置は差しかえない（自動検査 parts が止める）。
+   主のボタンは墨のまま。替えた色は、上の文字と 4.5:1 以上になるようにする */
+:root {
+}
+
+/* dark：機械の設定が dark のとき */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  }
+}
+
+/* dark：<html data-theme="dark"> のとき（上の段と同じ値を書く） */
+:root[data-theme="dark"] {
+}

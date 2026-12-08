@@ -1,0 +1,62 @@
+/* 番号つきの手順（FORMA 4.0、棚66）。丸の印をやめ、番号の数字と言葉だけ。値はすべてトークンから取る */
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  color: var(--gray-2);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+}
+
+.step + .step {
+  border-top: 1px solid var(--line);
+}
+
+.no {
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  font-family: var(--type-id-font-family);
+  font-size: var(--type-id-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 済み：言葉も番号も墨（済みの印を色だけで付けない。読み上げは srOnly の言葉） */
+.step[data-state="done"] {
+  color: var(--ink);
+}
+
+.step[data-state="current"] {
+  color: var(--ink);
+  font-weight: var(--type-label-font-weight);
+}
+
+.step[data-state="current"] .no {
+  color: var(--ink);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.action {
+  flex: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

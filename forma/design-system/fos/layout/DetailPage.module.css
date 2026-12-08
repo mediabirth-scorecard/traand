@@ -1,0 +1,92 @@
+/* 詳細。wide は本文 736＋間 24＋横の段 360＝1120。compact は横の段が本文の下、操作は下の actionbar */
+.columns {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.main,
+.side {
+  min-width: 0;
+}
+.side {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+}
+.stack {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.actions {
+  position: fixed;
+  z-index: var(--fos-z-bar, 20);
+  left: 0;
+  right: 0;
+  bottom: var(--fos-dock, 0);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--fos-dock-safe, env(safe-area-inset-bottom, 0)));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+/* 操作の失敗（空のときは高さを取らない） */
+.actionError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+.actionError:empty {
+  display: none;
+}
+.actionErrorText {
+  flex: 1 1 calc(var(--layout-nav) - var(--space-8));
+  min-width: 0;
+  color: var(--ink);
+}
+/* compact では ActionNote を1行で切る（全文は読み上げが読む） */
+.note {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 1024px) {
+  .withSide {
+    grid-template-columns: minmax(0, var(--layout-main)) var(--layout-side);
+    justify-content: space-between;
+  }
+  .actions {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    padding: var(--space-4) 0 0;
+    background: none;
+    border-top: 1px solid var(--line);
+  }
+  .actionError {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .note {
+    white-space: normal;
+    text-align: right;
+    max-width: var(--layout-main);
+  }
+}

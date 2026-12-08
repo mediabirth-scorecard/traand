@@ -1,0 +1,104 @@
+/* 土の地・差し色・地の面（DS v18 bundle.css「土の地と差し色の面」）。
+   面の色と、その上の文字の色・くすんだ2行目の色（--fos-muted）・小さい文字の色（--fos-muted-sm）を1つで渡す。
+   中の部品は var(--fos-muted, var(--ink-muted)) のように読むので、面の上に置くだけで文字の色が面に合う。
+   --fos-fg は「面の上では面の文字の色に寄せる」所（AiWorking の状態の言葉など。ink-muted や *-ink は土の地の上で 4.5:1 に届かない）。 */
+
+.sand {
+  --fos-muted-sm: initial;
+  background: var(--earth-sand);
+  color: var(--on-earth);
+  --fos-fg: var(--on-earth);
+  --fos-muted: var(--on-earth-muted);
+}
+
+.khaki {
+  --fos-muted-sm: initial;
+  background: var(--earth-khaki);
+  color: var(--on-earth);
+  --fos-fg: var(--on-earth);
+  --fos-muted: var(--on-earth-muted);
+}
+
+.sage {
+  --fos-muted-sm: initial;
+  background: var(--earth-sage);
+  color: var(--on-earth);
+  --fos-fg: var(--on-earth);
+  --fos-muted: var(--on-earth-muted);
+}
+
+/* 深い地（olive・clay）：2行目は on-earth-deep-muted（3.4:1）。小さい文字（18px 以下）は on-earth-deep のまま */
+.olive {
+  background: var(--earth-olive);
+  color: var(--on-earth-deep);
+  --fos-fg: var(--on-earth-deep);
+  --fos-muted: var(--on-earth-deep-muted);
+  --fos-muted-sm: var(--on-earth-deep);
+}
+
+.clay {
+  background: var(--earth-clay);
+  color: var(--on-earth-deep);
+  --fos-fg: var(--on-earth-deep);
+  --fos-muted: var(--on-earth-deep-muted);
+  --fos-muted-sm: var(--on-earth-deep);
+}
+
+/* 差し色：黄・橙・緑は墨の on-signal、oxblood は白の on-signal-deep。どれもデータの面で、状態を示さない */
+.yellow {
+  --fos-muted-sm: initial;
+  background: var(--signal-yellow);
+  color: var(--on-signal);
+  --fos-fg: var(--on-signal);
+  --fos-muted: var(--on-signal);
+}
+
+.orange {
+  --fos-muted-sm: initial;
+  background: var(--signal-orange);
+  color: var(--on-signal);
+  --fos-fg: var(--on-signal);
+  --fos-muted: var(--on-signal);
+}
+
+.green {
+  --fos-muted-sm: initial;
+  background: var(--signal-green);
+  color: var(--on-signal);
+  --fos-fg: var(--on-signal);
+  --fos-muted: var(--on-signal);
+}
+
+.oxblood {
+  --fos-muted-sm: initial;
+  background: var(--signal-oxblood);
+  color: var(--on-signal-deep);
+  --fos-fg: var(--on-signal-deep);
+  --fos-muted: var(--on-signal-deep);
+}
+
+/* 地の面：surface・surface-sunk・ink（ink の面の上は on-ink） */
+/* 地の面の上は部品の既定の色のまま（面の変数を置かない。外の土の地から受け継いだ変数は消す） */
+.surface {
+  background: var(--surface);
+  color: var(--ink);
+  --fos-fg: initial;
+  --fos-muted: initial;
+  --fos-muted-sm: initial;
+}
+
+.sunk {
+  background: var(--surface-sunk);
+  color: var(--ink);
+  --fos-fg: initial;
+  --fos-muted: initial;
+  --fos-muted-sm: initial;
+}
+
+.ink {
+  background: var(--ink);
+  color: var(--on-ink);
+  --fos-fg: var(--on-ink);
+  --fos-muted: var(--on-ink);
+  --fos-muted-sm: initial;
+}

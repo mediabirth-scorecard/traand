@@ -1,0 +1,27 @@
+# 部品の脆弱性と更新（T02）。取り込みは CI の合格が必須
+# ignore：メジャー版の上げは出さない（版の固定は ADR。脆弱性の修正（security updates）には update-types の ignore は効かない）
+# cooldown：新しい版が出てから7日待って更新を出す（乗っ取られた版を掴まない対策）。脆弱性の修正（security updates）は待たない
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

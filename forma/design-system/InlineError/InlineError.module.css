@@ -1,0 +1,8 @@
+/* 失敗の1行（FORMA 4.0、棚66）。面と縦の線をやめ、危ない色の言葉だけ。値はすべてトークンから取る */
+.error {
+  margin: 0;
+  padding: 0;
+  color: var(--danger);
+  font-size: var(--type-small-font-size);
+  line-height: var(--type-small-line-height);
+}

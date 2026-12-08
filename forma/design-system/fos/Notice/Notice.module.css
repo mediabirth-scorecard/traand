@@ -1,0 +1,82 @@
+/* Notice（DS v18 bundle.css「Notice」）。帯は surface・line・radius-sm、文は body-sm の1行。トーストは長丸・shadow-float。 */
+
+.notice {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--type-body-sm-font-size);
+  line-height: var(--type-body-sm-line-height);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* トースト：画面の下の中央に1つ。狭い画面では左右に space-4 を残す */
+.toast {
+  position: fixed;
+  bottom: var(--space-6);
+  left: 50%;
+  z-index: 50;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 2 * var(--space-4)));
+  padding-left: var(--space-3);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-float);
+  translate: -50% 0;
+  animation-name: toast-in;
+  animation-duration: var(--dur-move);
+  animation-timing-function: var(--ease-instrument);
+  animation-fill-mode: backwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.close:hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+.close:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation-name: none;
+  }
+}

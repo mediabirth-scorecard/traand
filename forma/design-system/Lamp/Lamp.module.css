@@ -1,0 +1,38 @@
+/* 状態のランプ（FORMA 4.0、棚66）。言葉の色だけで状態を見せる。丸・面・点滅は付けない。色はトークンだけ。 */
+
+.lamp {
+  --lamp-color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  color: var(--lamp-color);
+  font-family: var(--type-small-font-family);
+  font-size: var(--type-small-font-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--type-label-font-weight);
+  white-space: nowrap;
+}
+
+.lamp[data-state="working"] {
+  --lamp-color: var(--ink);
+}
+
+.lamp[data-state="waiting"] {
+  --lamp-color: var(--halt);
+}
+
+.lamp[data-state="stopped"] {
+  --lamp-color: var(--danger);
+}
+
+.lamp[data-state="shipped"] {
+  --lamp-color: var(--ok);
+}
+
+/* badge は plain と同じ見た目（面に乗せない） */
+.badge {
+  padding: 0;
+}
+
+.label {
+  min-width: 0;
+}

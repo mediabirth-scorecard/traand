@@ -1,0 +1,145 @@
+/* RadialMark（DS v18 bundle.css「RadialMark」）。済んだ段は ink（済みの印では done-ink）、いまの段は息をする ai-ink、まだは line-strong。
+   回さない・順に光らせない・線を伸び縮みさせない。土の地・差し色の上では面の文字の色（--fos-fg）に寄せる。 */
+
+.radial {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.radial svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.radial line {
+  stroke: var(--line-strong);
+  transition: stroke var(--dur-move) var(--ease-step) calc(var(--i) * var(--stagger-col));
+}
+
+.radial .rayDone {
+  stroke: var(--fos-fg, var(--ink));
+}
+
+.radial .rayNow {
+  stroke: var(--fos-fg, var(--ai-ink));
+  animation-name: ray;
+  animation-duration: var(--dur-breathe);
+  animation-timing-function: var(--ease-breathe);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.radial .rayStop {
+  stroke: var(--stop-ink);
+}
+
+.radial .rayWait {
+  stroke: var(--caution-ink);
+}
+
+.radial .rayTodo {
+  stroke: var(--fos-muted, var(--line-strong));
+}
+
+.core {
+  fill: var(--fos-muted, var(--ink-muted));
+  transition: fill var(--dur-move) var(--ease-instrument);
+}
+
+.work .core {
+  fill: var(--fos-fg, var(--ai-ink));
+}
+
+.wait .core {
+  fill: var(--caution-ink);
+}
+
+.radial.done .rayDone {
+  stroke: var(--fos-fg, var(--done-ink));
+}
+
+.radial.done .core {
+  fill: var(--fos-fg, var(--done-ink));
+}
+
+.radial.stop .core {
+  fill: var(--stop-ink);
+}
+
+@keyframes ray {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* lamp-well の円の上（暗い面・AI の窓の横） */
+.wellDisc {
+  fill: var(--lamp-well);
+}
+
+.well line {
+  stroke: var(--lamp-off);
+}
+
+.well .rayDone {
+  stroke: var(--on-well);
+}
+
+.well .rayNow {
+  stroke: var(--ai);
+}
+
+.well .rayStop {
+  stroke: var(--stop);
+}
+
+.well .rayWait {
+  stroke: var(--caution);
+}
+
+.well .rayTodo {
+  stroke: var(--lamp-off);
+}
+
+.well .core {
+  fill: var(--lamp-idle);
+}
+
+.well.work .core {
+  fill: var(--ai);
+}
+
+.well.wait .core {
+  fill: var(--caution);
+}
+
+.well.done .rayDone {
+  stroke: var(--lamp-done);
+}
+
+.well.done .core {
+  fill: var(--lamp-done);
+}
+
+.well.stop .core {
+  fill: var(--stop);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radial line,
+  .core {
+    transition: none;
+  }
+
+  .radial .rayNow {
+    animation-name: none;
+    opacity: 0.6;
+  }
+}

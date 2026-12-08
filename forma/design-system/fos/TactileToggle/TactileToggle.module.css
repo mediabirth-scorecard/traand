@@ -1,0 +1,134 @@
+/* TactileToggle（DS v18 bundle.css「TactileToggle」）。切り：surface-sunk に line-strong の縁と ink の印。入り：ink の面に on-ink の印。
+   64px の丸。押すと dur-press で 0.94 に沈み、dur-settle・ease-settle で戻る。影・光沢・ぼかしは使わない。 */
+
+.wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.toggle {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--dur-settle) var(--ease-settle),
+    background-color var(--dur-fast) linear,
+    color var(--dur-fast) linear,
+    border-color var(--dur-fast) linear;
+}
+
+.on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.toggle:active {
+  transform: scale(0.94);
+  transition: transform var(--dur-press) var(--ease-instrument);
+}
+
+.toggle:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--focus-ring);
+}
+
+.toggle:disabled {
+  cursor: not-allowed;
+  border-color: var(--line);
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+  transform: none;
+}
+
+.disc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.disc svg {
+  width: 24px;
+  height: 24px;
+}
+
+.cap {
+  color: var(--fos-fg, var(--ink));
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: var(--type-label-font-weight);
+  letter-spacing: var(--type-label-letter-spacing);
+  text-align: center;
+}
+
+/* 長丸：名前を中に入れる */
+.wide {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: auto;
+  min-width: 176px;
+  padding: 0 var(--space-6) 0 var(--space-2);
+  font-family: var(--type-body-font-family);
+  text-align: left;
+}
+
+.wide .disc {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.wide.on .disc {
+  background: var(--on-ink);
+  color: var(--ink);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+}
+
+.name {
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-label-line-height);
+  font-weight: 500;
+}
+
+.state {
+  font-size: var(--type-label-font-size);
+  line-height: var(--type-label-line-height);
+  letter-spacing: var(--type-label-letter-spacing);
+}
+
+/* Windows のハイコントラスト（forced-colors）：入りは ink の塗りで見せるので、色を置き換えさせない（言葉と aria でも状態は伝わる） */
+@media (forced-colors: active) {
+  .toggle {
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    transition: none;
+  }
+
+  .toggle:active {
+    transform: none;
+    transition: none;
+  }
+}

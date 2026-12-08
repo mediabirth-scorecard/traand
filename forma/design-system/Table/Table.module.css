@@ -1,0 +1,129 @@
+/* 表（FORMA 4.0、棚66）。外の枠と見出しの面はやめ、行の線だけで区切る。色・文字・余白・角はトークンだけ。 */
+
+.wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--line);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-font-weight);
+}
+
+.caption {
+  padding: var(--space-4) 0 var(--space-2);
+  text-align: left;
+  font-family: var(--type-heading-font-family);
+  font-size: var(--type-heading-font-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: var(--type-heading-font-weight);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* 列の見出し：墨の補足の大きさ。面は付けない */
+.table thead th {
+  font-family: var(--type-small-font-family);
+  font-size: var(--type-small-font-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--type-label-font-weight);
+  white-space: nowrap;
+}
+
+.table tbody th {
+  font-weight: var(--type-label-font-weight);
+}
+
+
+.numeric {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.id {
+  font-family: var(--type-id-font-family);
+  font-size: var(--type-id-font-size);
+  line-height: var(--type-id-line-height);
+  font-weight: var(--type-id-font-weight);
+  color: var(--gray-2);
+  white-space: nowrap;
+}
+
+.empty {
+  color: var(--gray-2);
+  text-align: center !important;
+}
+
+/* 行全体を押す（1.1.0、docs/decisions.md「一流の道具にする 2〜4回目」）。
+   行の見出しのリンクの ::after を行いっぱいに広げ、右に › を出す。行の中のほかのリンク・ボタンはその上に出す */
+.linkRow {
+  position: relative;
+}
+
+.linkRow:hover .rowLink {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.rowLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rowLink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.rowLink:focus-visible {
+  outline: none;
+}
+
+.linkRow:has(.rowLink:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.linkRow a:not(.rowLink),
+.linkRow button,
+.linkRow input,
+.linkRow select {
+  position: relative;
+  z-index: 1;
+}
+
+.chevronCell {
+  width: var(--space-4);
+  padding-left: 0 !important;
+  color: var(--gray-2);
+  vertical-align: middle !important;
+}
+
+.chevronCell svg {
+  display: block;
+}

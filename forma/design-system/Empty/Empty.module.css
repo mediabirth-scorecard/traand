@@ -1,0 +1,21 @@
+/* 空のとき（FORMA 4.0、棚66）。枠の箱にせず、灰色の言葉1つとボタンだけ。値はすべてトークンから取る */
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: var(--space-6) 0;
+}
+
+.label {
+  margin: 0;
+  color: var(--gray-2);
+  font-size: var(--type-body-font-size);
+  line-height: var(--type-body-line-height);
+}
+
+/* 小さな札の中：枠を引かず、札の余白に合わせて左に寄せる */
+.plain {
+  justify-items: start;
+  padding: var(--space-4) 0;
+  border: 0;
+}

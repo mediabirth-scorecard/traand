@@ -1,0 +1,95 @@
+/* Tabs（DS v18 bundle.css「Tabs」）。並びの下に line、選んだタブは ink の文字と 2px の下線、他は ink-muted。色の面は使わない。
+   狭い画面では並びの中だけ横に送る（ページは横に送らない）。 */
+
+.tabs {
+  display: flex;
+  gap: var(--space-6);
+  /* 横に送る並びの中でも焦点の輪（4px）が切れないように、上と左右と下に space-1 の空きを取る */
+  margin-inline: calc(-1 * var(--space-1));
+  padding: var(--space-1) var(--space-1) var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font-family: var(--type-body-font-family);
+  font-size: var(--type-body-font-size);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-fast) linear;
+}
+
+/* 下線：並びの線の上に重ねる（2px・ink） */
+.tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(-1 * var(--space-1));
+  left: 0;
+  height: 2px;
+  background: transparent;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab:focus-visible {
+  outline: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.selected {
+  color: var(--ink);
+}
+
+.selected::after {
+  background: var(--ink);
+}
+
+.count {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font-family: var(--type-index-label-font-family);
+  font-size: var(--type-index-label-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.selected .count {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.panel:focus-visible {
+  outline: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}

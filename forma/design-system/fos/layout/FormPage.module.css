@@ -1,0 +1,124 @@
+/* 入力。中身は layout-form 640 を左寄せ。savebar は下に固定（shadow-float）。390 は欄が全幅で、やめるは上の帯（AppShell focus）が持つ */
+.noticeBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+.errors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.errorsText {
+  color: var(--stop-ink);
+  font-weight: var(--type-label-font-weight);
+}
+.errorLinks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.errorLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--layout-hit);
+  min-width: var(--layout-hit);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
+/* form は箱を持たず、中の区画が型の根の方眼に並ぶ（下に固定する savebar の入れ物も型の根のまま） */
+.form {
+  display: contents;
+}
+.sections {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.loading > * {
+  opacity: 0;
+  animation-name: fos-form-skeleton-in;
+  animation-duration: 1ms;
+  animation-timing-function: linear;
+  animation-delay: var(--delay-indicator);
+  animation-fill-mode: forwards;
+}
+@keyframes fos-form-skeleton-in {
+  to {
+    opacity: 1;
+  }
+}
+.fields {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.savebar {
+  position: sticky;
+  z-index: var(--fos-z-bar, 20);
+  bottom: var(--fos-dock, 0);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 calc(var(--space-4) * -1);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--fos-dock-safe, env(safe-area-inset-bottom, 0)));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+}
+.dirty {
+  flex: none;
+  color: var(--ink-muted);
+}
+.note {
+  display: none;
+  min-width: 0;
+  color: var(--ink);
+}
+.buttons {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.buttons > .cancel {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .savebar {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    bottom: var(--space-4);
+  }
+  .note {
+    display: block;
+    flex: 1;
+  }
+  .buttons > .cancel {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading > * {
+    animation: none;
+    opacity: 1;
+  }
+}

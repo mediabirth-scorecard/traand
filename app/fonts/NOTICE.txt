@@ -1,0 +1,21 @@
+このフォルダの書体（woff2）は FORMA がひな形として届けるものです。手で書き換えず、新しい版は FORMA の更新で受け取ります。
+どれも SIL Open Font License 1.1（OFL）の書体で、元の書体の許諾の文を同じフォルダに置いています。
+
+- archivo-700-800.woff2
+  元：Archivo（Copyright 2020 The Archivo Project Authors。OFL-archivo.txt）
+  変えた所：太さ 700〜800 の可変の範囲と幅 100 に絞り、欧文の字（Basic Latin・Latin-1 と記号の一部）だけを残した
+- martian-mono-400-600.woff2
+  元：Martian Mono（Copyright 2021 The Martian Mono Project Authors。OFL-martian-mono.txt）
+  変えた所：太さ 400〜600 の可変の範囲と幅 112.5（元の既定）に絞り、欧文の字だけを残した
+- fos-sans-jp-400.woff2・fos-sans-jp-500.woff2・fos-sans-jp-700.woff2
+  元：IBM Plex Sans JP の Regular・Medium・Bold（Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"。OFL-ibm-plex-sans-jp.txt）
+  変えた所：欧文の字・日本語の記号・ひらがな・カタカナ・全角の字・JIS 第1水準の漢字（2,965字）だけを残した（サブセット）。
+  OFL の3（Reserved Font Name）に従い、変えた版なので書体の名前を「FOS Sans JP」に変えた（元の著作権の表示は書体の中に残している）。
+  サブセットに無い字は、書体の並び（--font-sans）の次の書体（ヒラギノ角ゴ・游ゴシック・メイリオなど）で出る
+
+元のファイル：https://github.com/google/fonts（ofl/archivo・ofl/ibmplexsansjp・ofl/martianmono、版 45e3d5269e4a17d823f6d84470bc084dc5ae46f6）
+作り方：FORMA のリポジトリの scripts/fonts/subset-fos-fonts.py（fontTools）
+
+The fonts in this folder are modified versions (subsets) of Archivo, Martian Mono and IBM Plex Sans JP,
+distributed under the SIL Open Font License 1.1. The IBM Plex Sans JP subset is renamed "FOS Sans JP"
+because "Plex" is a Reserved Font Name. See the OFL-*.txt files for the original copyright notices and license.
