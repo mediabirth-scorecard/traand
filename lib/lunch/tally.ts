@@ -26,16 +26,28 @@ export function rankTally(rows: readonly CountedCandidate[]): TallyRow[] {
   return out;
 }
 
+/** 数える候補の1行（消した印 removed の付いた物も含めて受け取る） */
+export type TallySource = { name: string; votes: number; status: "active" | "removed" };
+
+/**
+ * 業務ルール13：消した印の付いた候補は集計に出さない（締め切りまでに戻すと active になり再び出る）。
+ * 残った候補を登録した順のまま数え、順位を付ける。
+ */
+export function tallyOfRows(rows: readonly TallySource[]): TallyRow[] {
+  const visible = rows.filter((r) => r.status === "active");
+  return rankTally(visible.map((r, order) => ({ name: r.name, votes: r.votes, order })));
+}
+
 /** その投票日の active の候補ごとの得票数を数え、順位を付けて返す */
 export async function tallyOf(sql: Db, pollId: string): Promise<TallyRow[]> {
-  const rows = await sql<{ name: string; votes: number }[]>`
-    select c.name, count(v.id)::int as votes
+  const rows = await sql<TallySource[]>`
+    select c.name, count(v.id)::int as votes, c.status
     from app.candidates c
     left join app.votes v on v.candidate_id = c.id and v.poll_id = c.poll_id
     where c.poll_id = ${pollId} and c.status = 'active'
-    group by c.id, c.name, c.created_at
+    group by c.id, c.name, c.status, c.created_at
     order by c.created_at asc, c.id asc`;
-  return rankTally(rows.map((r, order) => ({ name: r.name, votes: r.votes, order })));
+  return tallyOfRows(rows);
 }
 
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
