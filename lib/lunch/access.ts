@@ -40,7 +40,10 @@ const chiefOnly = (actor: Actor) => isActive(actor) && isChief(actor);
 
 /** ほかの社員の識別子・役割を見られるか（総務部長のみ。access.identity-view） */
 export const canViewIdentities = chiefOnly;
-/** アクセス記録を見られるか（総務部長のみ。見る画面・窓口は置かない。access.audit-log-view） */
+/**
+ * アクセス記録を見られるか（総務部長のみ。access.audit-log-view・業務ルール18）。
+ * active の総務部長だけが true。見る道は運営用の管理画面 /admin（lib/lunch/admin-employees.ts の listAccessLogs がこの判定を通す）。
+ */
 export const canViewAccessLogs = chiefOnly;
 /** 社員の役割を変えられるか（総務部長のみ。画面・窓口は置かず決められた手順で行う。access.role-change） */
 export const canChangeRole = chiefOnly;
