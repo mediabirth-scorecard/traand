@@ -72,11 +72,17 @@ export async function removeCandidate(
     const decision = decideCandidateRemove(actor, facts, poll.status, now);
     if (!decision.allowed) return { ok: false as const, code: decision.code };
     if (!(await countWriteAttempt(tx, actor.id, now))) return { ok: false as const, code: "rate_limited" as const };
+    // 業務ルール14：消す側も投票日の行と候補の行を for update で押さえたまま、書き込む文の中でもう一度
+    // 「投票が1件も付いていない」ことを確かめる。先に保存された投票があれば印は付かない。
     const updated = await tx<{ id: string }[]>`
       update app.candidates set status = 'removed', removed_at = ${now}
       where id = ${row.id} and status = 'active'
+        and not exists (select 1 from app.votes v where v.candidate_id = ${row.id})
       returning id`;
-    if (!updated[0]) return { ok: false as const, code: "candidate_not_active" as const };
+    if (!updated[0]) {
+      const voted = await tx<{ id: string }[]>`select id from app.votes where candidate_id = ${row.id} limit 1`;
+      return { ok: false as const, code: voted[0] ? ("candidate_has_votes" as const) : ("candidate_not_active" as const) };
+    }
     await writeAccessLog(tx, actor.id, "candidate.remove", now);
     return { ok: true as const, candidate: itemOf(actor, row, "removed", poll.status, now) };
   });
