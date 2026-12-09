@@ -93,6 +93,7 @@ type ApiError = {
 ### 1.5 書き込みの回数の制限（completion:rate_limit）
 
 - 対象：候補の登録・消す・戻す、投票。読む窓口と定時の窓口は対象外。
+- 候補の登録も対象にする根拠：人の決め TRAAND-DR-035（TRAAND-DL-011 の completion:rate_limit に従い、候補の登録にも回数の制限（1分30回・429 rate_limited）を戻す。⑦ の外の守りとして認める）。
 - 1人（employees の行）につき、対象の書き込みを合わせて1分に30回まで。31回目からは 429 `rate_limited` で受け付けない。
 - 数えるのは、確かめを通って処理に入った呼び出し（断った呼び出しも数える）。数える場所はサーバー側（データベース）で、画面には置かない。
 - 投票の2回目以降は、回数に関係なく 409 `already_voted` で拒む（回数の確かめより先に「投票済み」を確かめる）。
@@ -213,7 +214,7 @@ type CreateCandidateRequest = { name: string };
   3. 名前の長さ 1〜50文字 → 400 `invalid_name`
   4. 同じ投票日の active の候補に同名 → 409 `duplicate_name`（消した印の付いた候補とは比べない）
   5. active の候補が既に10件 → 409 `candidate_limit`（消した印の付いた候補は数えない）
-  6. 書き込みの回数 → 429 `rate_limited`
+  6. 書き込みの回数 → 429 `rate_limited`（人の決め TRAAND-DR-035。1.5）
 - 同時に登録されても10件を超えないよう、投票日の行を `for update` で押さえてから 2〜5 を数え、同じトランザクションで保存する。同名はデータベースの部分一意（poll_id・name、status = active の行だけ）でも守る。
 - 保存できたら、アクセス記録に `candidate.create` を残す。
 - 出力 201：`{ candidate: CandidateItem }`（mine は true）。
@@ -299,7 +300,7 @@ type TallyRow = {
 
 type TallyResponse = {
   status: PollStatus;
-  counted_at: string; // 数えた時刻（ISO 8601、+09:00）。画面の「最終更新」に使う
+  counted_at: string; // 数えた時刻（ISO 8601、+09:00）。画面には出さない（決め直し TRAAND-AF-040：名前・得票数・順位だけ）
   rows: TallyRow[];
 };
 ```
