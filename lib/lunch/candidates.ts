@@ -11,7 +11,7 @@ import {
 } from "@/lib/lunch/access";
 import { isValidCandidateName } from "@/lib/lunch/candidates-name";
 import { todayPoll } from "@/lib/lunch/poll";
-import { countWriteAttempt, writeAccessLog } from "@/lib/lunch/write-log";
+import { writeAccessLog } from "@/lib/lunch/write-log";
 
 // 候補の一覧と登録（docs/api-spec.md 3.3・3.4、TRAAND-DL-008「候補を登録できる人と時間」「候補の上限」「候補の名前」）。
 // 登録は投票日の行を for update で押さえてから、締め切り・名前の長さ・同名・上限・回数を確かめ、同じトランザクションで保存する。
@@ -100,7 +100,6 @@ export async function createCandidate(
     const [c] = await tx<{ n: number }[]>`
       select count(*)::int as n from app.candidates where poll_id = ${poll.id} and status = 'active'`;
     if ((c?.n ?? 0) >= CANDIDATE_LIMIT) return { ok: false as const, code: "candidate_limit" as const };
-    if (!(await countWriteAttempt(tx, actor.id, now))) return { ok: false as const, code: "rate_limited" as const };
     const saved = await tx<{ id: string; name: string }[]>`
       insert into app.candidates (poll_id, registered_by, name, created_at)
       values (${poll.id}, ${actor.id}, ${name}, ${now})
