@@ -100,6 +100,7 @@ export async function createCandidate(
     const [c] = await tx<{ n: number }[]>`
       select count(*)::int as n from app.candidates where poll_id = ${poll.id} and status = 'active'`;
     if ((c?.n ?? 0) >= CANDIDATE_LIMIT) return { ok: false as const, code: "candidate_limit" as const };
+    // 書き込みの回数の制限（1分30回・429 rate_limited）。⑦ の外の守りとして人の決め TRAAND-DR-035 で戻した
     if (!(await countWriteAttempt(tx, actor.id, now))) return { ok: false as const, code: "rate_limited" as const };
     const saved = await tx<{ id: string; name: string }[]>`
       insert into app.candidates (poll_id, registered_by, name, created_at)
