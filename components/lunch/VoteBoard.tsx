@@ -6,10 +6,10 @@ import { useState } from "react";
 import { Button, buttonClassName } from "@/forma/design-system/fos/Button";
 import { ChoiceGroup } from "@/forma/design-system/fos/Choice";
 import { EmptyState } from "@/forma/design-system/fos/EmptyState";
-import { Notice } from "@/forma/design-system/fos/Notice";
 import type { ErrorCode } from "@/lib/lunch/api-error";
-import { ballotNotice, canVoteNow, voteOutcomeOf, VOTE_TEXT, type Ballot } from "@/lib/lunch/ballot";
-import { POLL_STATUS_LABEL, PURPOSE_LINE } from "@/lib/lunch/tally-view";
+import { canVoteNow, voteOutcomeOf, VOTE_TEXT, type Ballot } from "@/lib/lunch/ballot";
+import { PURPOSE_LINE } from "@/lib/lunch/tally-view";
+import { VoteNotices } from "@/components/lunch/VoteNotices";
 import type { ManageLists } from "@/lib/lunch/candidate-manage";
 import { CandidateManage } from "@/components/lunch/CandidateManage";
 
@@ -45,7 +45,6 @@ export function VoteBoard({ initial, manage, fetcher }: Props) {
     if (selected && !next.candidates.some((c) => c.id === selected)) setSelected(null);
   }
   const open = canVoteNow(status, hasVoted) && !done;
-  const notice = done ? null : ballotNotice(status, hasVoted);
 
   async function submit() {
     if (!selected || !open || sending) return;
@@ -84,10 +83,7 @@ export function VoteBoard({ initial, manage, fetcher }: Props) {
   return (
     <section aria-labelledby="vote-title">
       <h1 id="vote-title">{VOTE_TEXT.title}</h1>
-      <p>{POLL_STATUS_LABEL[status]}</p>
-      {done ? <Notice status="done">{VOTE_TEXT.voted}</Notice> : null}
-      {notice ? <Notice status={status === "closed" ? "stop" : "caution"}>{notice}</Notice> : null}
-      {error ? <Notice status="stop">{error}</Notice> : null}
+      <VoteNotices status={status} hasVoted={hasVoted} done={done} error={error} />
       {empty ? (
         <EmptyState label={VOTE_TEXT.empty} />
       ) : (
