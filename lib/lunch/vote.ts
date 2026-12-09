@@ -1,6 +1,7 @@
 import type { Sql } from "@/lib/db";
 import type { ErrorCode } from "@/lib/lunch/api-error";
 import { decideVote, type Actor, type CandidateStatus } from "@/lib/lunch/access";
+import { recordVoteDouble } from "@/lib/lunch/metrics";
 import { todayPoll } from "@/lib/lunch/poll";
 import { countWriteAttempt, writeAccessLog } from "@/lib/lunch/write-log";
 
@@ -37,14 +38,20 @@ export async function castVote(sql: Sql, actor: Actor, candidateId: string, cloc
     const cand = await tx<{ status: CandidateStatus }[]>`
       select status from app.candidates where id = ${candidateId} and poll_id = ${poll.id} for update`;
     const decision = decideVote(actor, poll.status, now, voted.length > 0, cand[0] ?? null);
-    if (!decision.allowed) return { ok: false as const, code: decision.code };
+    if (!decision.allowed) {
+      if (decision.code === "already_voted") recordVoteDouble(poll.poll_date);
+      return { ok: false as const, code: decision.code };
+    }
     if (!(await countWriteAttempt(tx, actor.id, now))) return { ok: false as const, code: "rate_limited" as const };
     const saved = await tx<{ id: string }[]>`
       insert into app.votes (poll_id, employee_id, candidate_id, voted_at)
       values (${poll.id}, ${actor.id}, ${candidateId}, ${now})
       on conflict (poll_id, employee_id) do nothing
       returning id`;
-    if (!saved[0]) return { ok: false as const, code: "already_voted" as const };
+    if (!saved[0]) {
+      recordVoteDouble(poll.poll_date);
+      return { ok: false as const, code: "already_voted" as const };
+    }
     await writeAccessLog(tx, actor.id, "vote.create", now);
     return { ok: true as const };
   });
