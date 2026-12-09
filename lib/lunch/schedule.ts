@@ -30,7 +30,15 @@ export function isBeforeOpen(now: Date): boolean {
   return jstSecondsOfDay(now) < OPEN_SECONDS;
 }
 
-/** 締め切り（11:30:00）より前か。11:29:59 は前、11:30:00 は前ではない */
+/** 締め切り（11:30:00）より前か。11:29:59 は前、11:30:00 は前ではない（業務ルール7「締め切りの瞬間」） */
 export function isBeforeDeadline(now: Date): boolean {
   return jstSecondsOfDay(now) < DEADLINE_SECONDS;
+}
+
+/**
+ * その投票日に、今（サーバーの時刻）投票できる日か（業務ルール1・「期限の数え方」：投票日の前日以前には投票できない）。
+ * 投票できるのは投票日の当日（日本時間）の 9:00:00 から 11:29:59 まで。前日以前・翌日以後は false。
+ */
+export function isVotingWindow(pollDate: string, now: Date): boolean {
+  return pollDate === jstDateOf(now) && !isBeforeOpen(now) && isBeforeDeadline(now);
 }

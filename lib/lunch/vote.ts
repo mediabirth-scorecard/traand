@@ -3,6 +3,7 @@ import type { ErrorCode } from "@/lib/lunch/api-error";
 import { decideVote, type Actor, type CandidateStatus } from "@/lib/lunch/access";
 import { recordVoteDouble } from "@/lib/lunch/metrics";
 import { todayPoll } from "@/lib/lunch/poll";
+import { isVotingWindow } from "@/lib/lunch/schedule";
 import { countWriteAttempt, writeAccessLog } from "@/lib/lunch/write-log";
 
 // 投票を保存する（docs/api-spec.md 3.7・TRAAND-DL-008「投票を保存するときのサーバーの確認」「1人1票と二重の投票」
@@ -42,6 +43,8 @@ export async function castVote(sql: Sql, actor: Actor, candidateId: string, cloc
       if (decision.code === "already_voted") recordVoteDouble(poll.poll_date);
       return { ok: false as const, code: decision.code };
     }
+    // 投票日の当日 9:00:00〜11:29:59 だけ（前日以前には投票できない。業務ルール1・業務ルール7）
+    if (!isVotingWindow(poll.poll_date, now)) return { ok: false as const, code: "poll_not_open" as const };
     if (!(await countWriteAttempt(tx, actor.id, now))) return { ok: false as const, code: "rate_limited" as const };
     const saved = await tx<{ id: string }[]>`
       insert into app.votes (poll_id, employee_id, candidate_id, voted_at)
