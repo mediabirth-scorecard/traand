@@ -1,0 +1,5 @@
+{
+  "mode": "auto-join",
+  "home": { "path": "/", "text": "今日の投票" },
+  "admin": { "path": "/product-admin", "text": "プロダクトの管理者の画面" }
+}
