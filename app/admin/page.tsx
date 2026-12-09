@@ -9,7 +9,7 @@ import { requireUser } from "@/forma/modules/login";
 import { db } from "@/lib/db";
 import { API_ERRORS } from "@/lib/lunch/api-error";
 import { canViewIdentities, type Role } from "@/lib/lunch/access";
-import { searchEmployees, normalizeQuery, ADMIN_LIST_LIMIT } from "@/lib/lunch/admin-employees";
+import { searchEmployees, listAccessLogs, normalizeQuery, ADMIN_LIST_LIMIT, ACCESS_LOG_LIMIT } from "@/lib/lunch/admin-employees";
 import { ensureEmployee } from "@/lib/lunch/employee";
 
 // 運営用の管理画面（最小限）。総務部長だけが、利用者の識別子で検索し、役割と状態を確かめられる（TRAAND-DL-007 ⑥ 権限表）。
@@ -31,6 +31,7 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ q?: stri
   const { employee } = await ensureEmployee(db(), user.id);
   const allowed = employee.status === "active" && canViewIdentities(employee);
   const rows = allowed ? await searchEmployees(db(), employee, query).catch(() => null) : null;
+  const logs = allowed ? await listAccessLogs(db(), employee).catch(() => null) : null;
   return (
     <AppShell
       product={{ name: "試しの回 2026-12-08", href: "/" }}
@@ -74,6 +75,22 @@ async function AdminContent({ searchParams }: { searchParams: Promise<{ q?: stri
                 status: r.status === "active" ? { status: "done" as const, label: "使える" } : { status: "stop" as const, label: "使えない" },
               }))}
             />
+          )}
+          {logs === null ? (
+            <Notice status="stop">アクセス記録を読み込めませんでした</Notice>
+          ) : logs.length > 0 ? (
+            <Table
+              caption={`アクセス記録（新しい順・最大${ACCESS_LOG_LIMIT}件）`}
+              rowHeader="employeeId"
+              columns={[
+                { key: "employeeId", label: "識別子", type: "code" },
+                { key: "action", label: "操作" },
+                { key: "createdAt", label: "日時" },
+              ]}
+              rows={logs}
+            />
+          ) : (
+            <Notice status="idle">アクセス記録はまだありません</Notice>
           )}
         </>
       )}
