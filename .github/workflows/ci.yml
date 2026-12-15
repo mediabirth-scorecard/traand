@@ -47,7 +47,7 @@ jobs:
           echo "db=$db" >> "$GITHUB_OUTPUT"
           echo "コードの検査：$code／DB の組み立て：$db"
       - if: steps.scope.outputs.code == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -79,7 +79,7 @@ jobs:
           echo "db=$db" >> "$GITHUB_OUTPUT"
           echo "コードの検査：$code／DB の組み立て：$db"
       - if: steps.scope.outputs.code == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -118,7 +118,7 @@ jobs:
           echo "db=$db" >> "$GITHUB_OUTPUT"
           echo "コードの検査：$code／DB の組み立て：$db"
       - if: steps.scope.outputs.code == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -209,7 +209,7 @@ jobs:
       - if: steps.scope.outputs.code == 'true'
         # npm の置き場（キャッシュ）は使わない（build などのプロダクトのコードが書き換えて保存した置き場から Playwright を入れないため）。
         # この版は package.json に packageManager（か devEngines.packageManager）があると、cache: が無くても置き場を戻すので、はっきり切る（PR-1022 中1）
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -337,7 +337,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: FORMA から取り込んだ部品が書き換えられていないこと、差しかえが色と文字だけであること
@@ -355,7 +355,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - run: npm audit --omit=dev --audit-level=high
